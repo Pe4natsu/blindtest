@@ -1,0 +1,183 @@
+import { beforeEach, describe, expect, it } from 'vitest'
+import { HostGame } from '../game'
+import type { Song } from '../songs'
+
+const SONGS: Song[] = [
+  { url: 'https://a/1.mp3', answers: ['Naruto'], start: 5 },
+  { url: 'https://a/2.mp3', answers: ['One Piece'], start: 5 },
+]
+
+describe('HostGame', () => {
+  let time: number
+  let game: HostGame
+
+  beforeEach(() => {
+    time = 1_000_000
+    game = new HostGame('host', 'Host', () => time)
+    game.setSongs(SONGS)
+    game.updateSettings({ rounds: 2, guessSeconds: 30, snippetSeconds: 10 })
+    game.join('p1', 'Alice')
+  })
+
+  /** Correct answer of the song being played (the song order is random). */
+  function rightAnswer(): string {
+    return game.publicState().playback!.url === SONGS[0].url ? 'Naruto' : 'One Piece'
+  }
+
+  function alice() {
+    return game.publicState().players.find((p) => p.id === 'p1')!
+  }
+
+  it('runs a full game', () => {
+    expect(game.start()).toBe(true)
+    let s = game.publicState()
+    expect(s).toMatchObject({ phase: 'round', round: 1, totalRounds: 2, playback: null, revealedAnswers: null })
+
+    game.play()
+    s = game.publicState()
+    expect(s.playback).toMatchObject({ start: 5, seconds: 10, reveal: false })
+    expect(s.guessRemainingMs).toBe(30_000)
+
+    game.next() // ignored: the song has not been revealed yet
+    expect(game.publicState().round).toBe(1)
+
+    game.reveal()
+    s = game.publicState()
+    expect(s.phase).toBe('revealed')
+    expect(s.playback).toMatchObject({ seconds: 15, reveal: true })
+    expect(s.revealedAnswers).toHaveLength(1)
+
+    game.next()
+    expect(game.publicState()).toMatchObject({ phase: 'round', round: 2, playback: null })
+    game.reveal()
+    game.next()
+    expect(game.publicState().phase).toBe('ended')
+  })
+
+  it('can be ended early, counting only the songs played', () => {
+    game.end() // ignored: no game is running
+    expect(game.publicState().phase).toBe('lobby')
+
+    game.start()
+    game.play()
+    game.submit('p1', rightAnswer())
+    game.end()
+    expect(game.publicState()).toMatchObject({ phase: 'ended', totalRounds: 1, playback: null, guessRemainingMs: null })
+    expect(alice().score).toBe(1)
+
+    game.start()
+    game.play()
+    game.reveal()
+    game.next()
+    game.end() // the second song has not been played
+    expect(game.publicState()).toMatchObject({ phase: 'ended', totalRounds: 1 })
+  })
+
+  it('carries on from a snapshot after the host refreshes', () => {
+    game.start()
+    game.play()
+    game.submit('p1', rightAnswer())
+    time += 5000
+    const snapshot = JSON.parse(JSON.stringify(game.snapshot()))
+
+    game = new HostGame('host', 'Host', () => time)
+    game.restore(snapshot)
+    expect(alice()).toMatchObject({ score: 1, status: 'found', connected: false })
+    expect(game.publicState()).toMatchObject({ phase: 'round', round: 1, totalRounds: 2, guessRemainingMs: 25_000 })
+    expect(game.join('p1', 'Alice')).toMatchObject({ score: 1, connected: true })
+    game.reveal()
+    game.next()
+    expect(game.publicState()).toMatchObject({ phase: 'round', round: 2 })
+  })
+
+  it('goes back to the lobby when ended before any song', () => {
+    game.start()
+    game.end()
+    expect(game.publicState().phase).toBe('lobby')
+    expect(game.start()).toBe(true)
+    expect(game.publicState().totalRounds).toBe(2)
+  })
+
+  it('scores correct answers once and reports wrong ones', () => {
+    game.start()
+    expect(game.submit('p1', 'Naruto')).toBe('ignored') // the song has not been played yet
+
+    game.play()
+    time += 2000
+    expect(game.submit('p1', 'Bleach')).toBe('wrong')
+    expect(alice().status).toBe('wrong')
+    expect(game.submit('p1', rightAnswer().toLowerCase())).toBe('correct')
+    expect(game.submit('p1', rightAnswer())).toBe('ignored')
+    expect(alice()).toMatchObject({ score: 1, status: 'found', foundAfterMs: 2000 })
+  })
+
+  it('rejects answers after the timer, with a small grace period', () => {
+    game.start()
+    game.play()
+    time += 31_000
+    expect(game.publicState().guessRemainingMs).toBe(0)
+    expect(game.submit('p1', 'Bleach')).toBe('wrong') // still within the grace period
+    time += 1_000
+    expect(game.submit('p1', rightAnswer())).toBe('ignored')
+  })
+
+  it('does not restart the timer on replay', () => {
+    game.start()
+    game.play()
+    time += 10_000
+    game.play()
+    expect(game.publicState().guessRemainingMs).toBe(20_000)
+    expect(game.publicState().playback!.id).toBe(2)
+  })
+
+  it('keeps disconnected players during a game so they can rejoin', () => {
+    game.start()
+    game.play()
+    game.submit('p1', rightAnswer())
+    game.disconnect('p1')
+    expect(alice().connected).toBe(false)
+    game.join('p1', 'Alice again')
+    expect(alice()).toMatchObject({ connected: true, score: 1, name: 'Alice again' })
+  })
+
+  it('removes players who leave the lobby', () => {
+    game.disconnect('p1')
+    expect(game.playerCount).toBe(1)
+  })
+
+  it('resets scores for a new game', () => {
+    game.start()
+    game.play()
+    game.submit('p1', rightAnswer())
+    game.start()
+    expect(alice().score).toBe(0)
+  })
+
+  it('does not take another title of the list for a misspelling', () => {
+    // Two songs of the same title: one accepts more answers, which must not count against the other.
+    game.setSongs([
+      { url: 'https://a/1.mp3', answers: ['Boruto'] },
+      { url: 'https://a/2.mp3', answers: ['Boruto', 'Borutto'] },
+      { url: 'https://a/3.mp3', answers: ['Naruto'] },
+    ])
+    do game.start()
+    while (game.snapshot().rounds[0].song.answers[0] !== 'Boruto')
+    game.play()
+    expect(game.submit('p1', 'naruto')).toBe('wrong')
+    expect(game.submit('p1', 'borutto')).toBe('correct')
+  })
+
+  it('clamps settings', () => {
+    game.updateSettings({ snippetSeconds: 0, maxTypos: 99, rounds: Number.NaN })
+    expect(game.settings).toMatchObject({ snippetSeconds: 3, maxTypos: 4, rounds: 30 })
+  })
+
+  it('sends the answers only once the song is revealed', () => {
+    game.start()
+    game.play()
+    expect(JSON.stringify(game.publicState())).not.toMatch(/Naruto|One Piece/)
+    const right = rightAnswer()
+    game.reveal()
+    expect(game.publicState().revealedAnswers).toEqual([right])
+  })
+})

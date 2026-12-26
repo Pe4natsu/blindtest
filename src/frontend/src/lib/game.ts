@@ -1,0 +1,292 @@
+import { isCorrect } from './match'
+import { urlStartTime } from './media'
+import {
+  DEFAULT_SETTINGS,
+  SETTING_LIMITS,
+  cleanName,
+  type GameState,
+  type Phase,
+  type Playback,
+  type PlayerInfo,
+  type Settings,
+} from './protocol'
+import { countTitles, pickSongs, titleKey, type Song } from './songs'
+
+export type SubmitResult = 'correct' | 'wrong' | 'ignored'
+
+/** Answers that arrive just after the timer ends (network delay) are still accepted. */
+const LATE_ANSWER_GRACE_MS = 1500
+/** The reveal plays the song a bit longer than the guessing snippet. */
+const REVEAL_FACTOR = 1.5
+
+interface Round {
+  song: Song
+  start: number
+}
+
+/** The whole game as plain data, to carry it over a refresh of the host's page. */
+export interface GameSnapshot {
+  settings: Settings
+  songs: Song[]
+  players: PlayerInfo[]
+  phase: Phase
+  rounds: Round[]
+  roundIndex: number
+  playback: Playback | null
+  playCounter: number
+  guessStartedAt: number | null
+}
+
+/**
+ * The authoritative game, run in the host's browser. It knows nothing about the network:
+ * HostSession calls it and broadcasts `publicState()` after every change.
+ */
+export class HostGame {
+  settings: Settings = { ...DEFAULT_SETTINGS }
+  private songs: Song[] = []
+  private players = new Map<string, PlayerInfo>()
+  private phase: Phase = 'lobby'
+  private rounds: Round[] = []
+  private roundIndex = 0
+  private playback: Playback | null = null
+  private playCounter = 0
+  /** Host clock time of the first play of the current song (starts the guessing timer). */
+  private guessStartedAt: number | null = null
+
+  constructor(
+    hostId: string,
+    hostName: string,
+    private readonly clock: () => number = Date.now,
+    private readonly random: () => number = Math.random,
+  ) {
+    this.players.set(hostId, {
+      id: hostId,
+      name: cleanName(hostName),
+      score: 0,
+      status: 'idle',
+      isHost: true,
+      connected: true,
+    })
+  }
+
+  get currentPhase(): Phase {
+    return this.phase
+  }
+
+  get songCount(): number {
+    return this.songs.length
+  }
+
+  /** How many songs a game can have with the current list and settings. */
+  get availableRounds(): number {
+    return this.settings.onePerTitle ? countTitles(this.songs) : this.songs.length
+  }
+
+  get playerCount(): number {
+    return this.players.size
+  }
+
+  setSongs(songs: Song[]): void {
+    this.songs = songs.slice()
+  }
+
+  updateSettings(patch: Partial<Settings>): void {
+    const next = { ...this.settings, ...patch }
+    for (const [key, [min, max]] of Object.entries(SETTING_LIMITS) as [keyof typeof SETTING_LIMITS, [number, number]][]) {
+      const value = Number(next[key])
+      next[key] = Number.isFinite(value) ? Math.round(Math.min(max, Math.max(min, value))) : DEFAULT_SETTINGS[key]
+    }
+    next.onePerTitle = Boolean(next.onePerTitle)
+    this.settings = next
+  }
+
+  hasPlayer(id: string): boolean {
+    return this.players.has(id)
+  }
+
+  /** Adds a player, or brings back one who lost their connection (keeping their score). */
+  join(id: string, name: string): PlayerInfo {
+    const existing = this.players.get(id)
+    if (existing) {
+      existing.connected = true
+      if (!existing.isHost) existing.name = cleanName(name)
+      return existing
+    }
+    const player: PlayerInfo = {
+      id,
+      name: cleanName(name),
+      score: 0,
+      status: 'idle',
+      isHost: false,
+      connected: true,
+    }
+    this.players.set(id, player)
+    return player
+  }
+
+  /** In the lobby a player who leaves is removed; during a game they stay so they can rejoin. */
+  disconnect(id: string): void {
+    const player = this.players.get(id)
+    if (!player || player.isHost) return
+    if (this.phase === 'lobby') this.players.delete(id)
+    else player.connected = false
+  }
+
+  start(): boolean {
+    if (this.songs.length === 0) return false
+    const picked = pickSongs(this.songs, this.settings.rounds, this.settings.onePerTitle, this.random)
+    this.rounds = picked.map((song) => ({ song, start: this.chooseStart(song) }))
+    // Players who left during the previous game are dropped when a new one starts.
+    for (const [id, player] of this.players) {
+      if (!player.connected) this.players.delete(id)
+      player.score = 0
+    }
+    this.roundIndex = 0
+    this.phase = 'round'
+    this.resetRound()
+    return true
+  }
+
+  /** Plays (or replays) the snippet. The first play starts the guessing timer. */
+  play(): void {
+    if (this.phase !== 'round') return
+    const round = this.rounds[this.roundIndex]
+    this.playback = {
+      id: ++this.playCounter,
+      url: round.song.url,
+      start: round.start,
+      seconds: this.settings.snippetSeconds,
+      reveal: false,
+    }
+    this.guessStartedAt ??= this.clock()
+  }
+
+  reveal(): void {
+    if (this.phase !== 'round') return
+    const round = this.rounds[this.roundIndex]
+    this.phase = 'revealed'
+    this.playback = {
+      id: ++this.playCounter,
+      url: round.song.url,
+      start: round.start,
+      seconds: Math.round(this.settings.snippetSeconds * REVEAL_FACTOR),
+      reveal: true,
+    }
+  }
+
+  next(): void {
+    if (this.phase !== 'revealed') return
+    if (this.roundIndex + 1 < this.rounds.length) {
+      this.roundIndex++
+      this.phase = 'round'
+      this.resetRound()
+    } else {
+      this.finish()
+    }
+  }
+
+  /** Stops the game early. Only the songs played so far count; without any, there is no ranking. */
+  end(): void {
+    if (this.phase !== 'round' && this.phase !== 'revealed') return
+    const isCurrentPlayed = this.phase === 'revealed' || this.guessStartedAt !== null
+    this.rounds = this.rounds.slice(0, this.roundIndex + (isCurrentPlayed ? 1 : 0))
+    if (this.rounds.length > 0) this.finish()
+    else this.backToLobby()
+  }
+
+  backToLobby(): void {
+    this.phase = 'lobby'
+    this.rounds = []
+    this.roundIndex = 0
+    this.resetRound()
+    for (const [id, player] of this.players) {
+      if (!player.connected) this.players.delete(id)
+      player.score = 0
+    }
+  }
+
+  remainingMs(): number | null {
+    if (this.guessStartedAt === null) return null
+    return Math.max(0, this.settings.guessSeconds * 1000 - (this.clock() - this.guessStartedAt))
+  }
+
+  submit(playerId: string, text: string): SubmitResult {
+    const player = this.players.get(playerId)
+    if (!player || this.phase !== 'round' || this.guessStartedAt === null) return 'ignored'
+    if (player.status === 'found' || !text.trim()) return 'ignored'
+    const elapsed = this.clock() - this.guessStartedAt
+    if (elapsed > this.settings.guessSeconds * 1000 + LATE_ANSWER_GRACE_MS) return 'ignored'
+
+    const { song } = this.rounds[this.roundIndex]
+    if (isCorrect(text, song.answers, this.settings.maxTypos, this.answersOfOtherTitles(song))) {
+      player.score += 1
+      player.status = 'found'
+      player.foundAfterMs = elapsed
+      return 'correct'
+    }
+    player.status = 'wrong'
+    return 'wrong'
+  }
+
+  publicState(): GameState {
+    const inGame = this.phase !== 'lobby'
+    return {
+      phase: this.phase,
+      players: [...this.players.values()].map((p) => ({ ...p })),
+      round: this.phase === 'round' || this.phase === 'revealed' ? this.roundIndex + 1 : 0,
+      totalRounds: inGame ? this.rounds.length : Math.min(this.settings.rounds, this.availableRounds),
+      settings: { ...this.settings },
+      playback: this.playback ? { ...this.playback } : null,
+      guessRemainingMs: this.phase === 'round' ? this.remainingMs() : null,
+      revealedAnswers: this.phase === 'revealed' ? this.rounds[this.roundIndex].song.answers.slice() : null,
+    }
+  }
+
+  snapshot(): GameSnapshot {
+    return {
+      settings: this.settings,
+      songs: this.songs,
+      players: [...this.players.values()],
+      phase: this.phase,
+      rounds: this.rounds,
+      roundIndex: this.roundIndex,
+      playback: this.playback,
+      playCounter: this.playCounter,
+      guessStartedAt: this.guessStartedAt,
+    }
+  }
+
+  /** Everyone but the host is disconnected until their browser joins again. */
+  restore(snapshot: GameSnapshot): void {
+    const { players, ...rest } = structuredClone(snapshot)
+    Object.assign(this, rest)
+    this.players = new Map(players.map((p) => [p.id, p]))
+    for (const player of players) this.disconnect(player.id)
+  }
+
+  private answersOfOtherTitles(song: Song): string[] {
+    const key = titleKey(song)
+    return this.songs.filter((s) => titleKey(s) !== key).flatMap((s) => s.answers)
+  }
+
+  private finish(): void {
+    this.phase = 'ended'
+    this.playback = null
+    this.guessStartedAt = null
+  }
+
+  private resetRound(): void {
+    this.playback = null
+    this.guessStartedAt = null
+    for (const player of this.players.values()) {
+      player.status = 'idle'
+      delete player.foundAfterMs
+    }
+  }
+
+  private chooseStart(song: Song): number {
+    const fixed = song.start ?? urlStartTime(song.url)
+    if (fixed !== undefined) return fixed
+    return Math.floor(this.random() * (this.settings.maxRandomStart + 1))
+  }
+}

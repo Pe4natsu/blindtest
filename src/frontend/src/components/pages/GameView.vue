@@ -1,0 +1,156 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { useCountdown } from '../../composables/useCountdown'
+import type { Session } from '../../lib/session'
+import DancingGirl from '../atoms/DancingGirl.vue'
+import EqualizerBars from '../atoms/EqualizerBars.vue'
+import LevelMeter from '../atoms/LevelMeter.vue'
+import AnswerForm from '../molecules/AnswerForm.vue'
+import HostDeck from '../molecules/HostDeck.vue'
+import ObiCard from '../molecules/ObiCard.vue'
+import SoloDeck from '../molecules/SoloDeck.vue'
+import SoloScore from '../molecules/SoloScore.vue'
+import MediaPlayer from '../organisms/MediaPlayer.vue'
+import TrackList from '../organisms/TrackList.vue'
+
+const props = defineProps<{ session: Session }>()
+
+const view = computed(() => props.session.view)
+const state = computed(() => props.session.view.state!)
+const host = computed(() => (props.session.role === 'host' ? props.session : null))
+const solo = computed(() => (props.session.role === 'solo' ? props.session : null))
+const isFound = computed(() => state.value.players.find((p) => p.id === view.value.myId)?.status === 'found')
+const isRevealed = computed(() => state.value.phase === 'revealed')
+
+const remainingMs = useCountdown(() => props.session.view)
+const secondsLeft = computed(() => (remainingMs.value === null ? null : Math.ceil(remainingMs.value / 1000)))
+const level = computed(() => (remainingMs.value ?? 0) / (state.value.settings.guessSeconds * 1000))
+
+const heading = computed(() => {
+  if (isRevealed.value && solo.value) return isFound.value ? 'You found it!' : 'Not found'
+  if (isRevealed.value) return 'Now playing'
+  return state.value.playback ? 'Now guessing' : 'Up next'
+})
+</script>
+
+<template>
+  <div class="layout">
+    <ObiCard tone="navy" :word="solo ? 'SOLO MODE' : `ROOM ${view.roomCode}`">
+      <template #band>
+        <span class="label">Song</span>
+        <span class="round">{{ String(state.round).padStart(2, '0') }}</span>
+        <span class="total">/ {{ String(state.totalRounds).padStart(2, '0') }}</span>
+      </template>
+
+      <div class="heading">
+        <h1 class="title big">{{ heading }}</h1>
+        <div v-if="secondsLeft !== null" class="timer" role="timer" :aria-label="`${secondsLeft} seconds left`">
+          <LevelMeter :level="level" :is-urgent="secondsLeft <= 5" />
+          <span class="seconds">{{ secondsLeft }}s</span>
+        </div>
+      </div>
+
+      <MediaPlayer :playback="state.playback" :covered="!isRevealed">
+        <template #cover="{ isPlaying }">
+          <div class="dancefloor"><DancingGirl class="girl" :is-playing="isPlaying" /></div>
+          <div class="listen">
+            <EqualizerBars :is-playing="isPlaying" />
+            <p v-if="!state.playback">Waiting for the host to play the song…</p>
+            <p v-else class="cue">{{ isPlaying ? 'Listen…' : 'Your guess?' }}</p>
+          </div>
+        </template>
+      </MediaPlayer>
+
+      <div v-if="state.revealedAnswers" class="answers" :class="solo && (isFound ? 'found' : 'missed')">
+        <h2 class="title big song-title">{{ state.revealedAnswers[0] }}</h2>
+        <p v-if="state.revealedAnswers.length > 1">Also accepted: {{ state.revealedAnswers.slice(1).join(' / ') }}</p>
+      </div>
+
+      <AnswerForm v-show="!isRevealed" :session="session" :remaining-ms="remainingMs" />
+      <HostDeck v-if="host" :host="host" :state="state" />
+      <SoloDeck v-if="solo" :session="solo" :state="state" />
+    </ObiCard>
+
+    <aside>
+      <SoloScore v-if="solo" :state="state" />
+      <TrackList v-else :players="state.players" :my-id="view.myId" show-scores />
+    </aside>
+  </div>
+</template>
+
+<style scoped>
+.round {
+  font-family: var(--font-display);
+  font-size: 2.4rem;
+  line-height: 1;
+}
+.total,
+.seconds {
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.timer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.seconds {
+  min-width: 3ch;
+  text-align: right;
+  font-size: 1.6rem;
+  font-weight: 500;
+}
+.dancefloor {
+  flex: 0 0 46%;
+  display: flex;
+  background: var(--cream);
+  border-right: var(--outline);
+}
+.girl {
+  flex: 1;
+  margin-top: 10px;
+}
+.listen {
+  flex: 1;
+  min-width: 0;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 16px clamp(14px, 6%, 40px);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.cue {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+}
+.answers {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.found,
+.missed {
+  padding: 12px 16px;
+  border: var(--outline);
+}
+.found {
+  background: var(--green);
+}
+.missed {
+  background: var(--red-soft);
+}
+
+@media (max-width: 640px) {
+  .round {
+    font-size: 1.9rem;
+  }
+}
+</style>
