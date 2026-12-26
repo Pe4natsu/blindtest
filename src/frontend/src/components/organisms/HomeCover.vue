@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import cover from '../../assets/bg-ai.png'
+
+const version: string = import.meta.env.VITE_APP_VERSION
 </script>
 
 <template>
@@ -7,7 +9,7 @@ import cover from '../../assets/bg-ai.png'
     <img :src="cover" alt="A girl with headphones, eyes closed, enjoying the music" />
     <div class="band" aria-hidden="true">
       <span class="word">Blindtest</span>
-      <span class="reference label">BT-001</span>
+      <span class="reference label">{{ version }}</span>
     </div>
     <span class="sticker" aria-hidden="true">Peanatsu</span>
     <div class="words">
@@ -53,6 +55,10 @@ img {
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--navy);
+}
+
+.reference {
+  text-transform: none;
 }
 
 .sticker {

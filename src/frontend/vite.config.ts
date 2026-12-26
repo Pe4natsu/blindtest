@@ -1,4 +1,5 @@
 /// <reference types="vitest/config" />
+import { execSync } from 'node:child_process'
 import { copyFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
@@ -28,8 +29,20 @@ function spaFallback(): Plugin {
   }
 }
 
+/** Latest git tag, shown on the home page; "dev" when there is none (or no git). */
+function gitTag(): string {
+  try {
+    return execSync('git describe --tags --abbrev=0', { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim()
+  } catch {
+    return 'dev'
+  }
+}
+
 export default defineConfig({
   base: basePath(),
+  define: {
+    'import.meta.env.VITE_APP_VERSION': JSON.stringify(gitTag()),
+  },
   plugins: [vue(), spaFallback()],
   test: {
     environment: 'node',
