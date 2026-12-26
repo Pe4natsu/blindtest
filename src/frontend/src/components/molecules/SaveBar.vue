@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import BackButton from '../atoms/BackButton.vue'
 import BaseButton from '../atoms/BaseButton.vue'
 
 defineProps<{ error: string | null; removed: string | null; status: string }>()
@@ -15,7 +16,7 @@ const emit = defineEmits<{ undo: []; save: []; use: []; close: [] }>()
     <div class="row">
       <BaseButton tone="red" @click="emit('save')">Save as .json</BaseButton>
       <BaseButton tone="navy" @click="emit('use')">Use this list</BaseButton>
-      <BaseButton @click="emit('close')">Close</BaseButton>
+      <BackButton @click="emit('close')" />
     </div>
   </div>
 </template>

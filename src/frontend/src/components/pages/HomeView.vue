@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { nextTick, ref, useTemplateRef, watch } from 'vue'
-import BaseButton from '../atoms/BaseButton.vue'
+import BackButton from '../atoms/BackButton.vue'
 import HostForm from '../molecules/HostForm.vue'
 import JoinForm from '../molecules/JoinForm.vue'
 import MenuButton from '../molecules/MenuButton.vue'
@@ -49,9 +49,7 @@ watch(step, async () => {
         :initial-code="initialCode"
         @submit="(code, password) => emit('join', code, name.trim(), password)"
       />
-      <BaseButton v-if="step !== 'menu'" class="back" @click="step = step === 'multiplayer' ? 'menu' : 'multiplayer'">
-        <span aria-hidden="true">←</span> Back
-      </BaseButton>
+      <BackButton v-if="step !== 'menu'" class="back" @click="step = step === 'multiplayer' ? 'menu' : 'multiplayer'" />
     </div>
   </div>
 </template>

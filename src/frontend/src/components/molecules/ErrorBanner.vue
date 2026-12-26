@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { MAX_PASSWORD_LENGTH } from '../../lib/protocol'
+import BackButton from '../atoms/BackButton.vue'
 import BaseButton from '../atoms/BaseButton.vue'
 import PaperCard from './PaperCard.vue'
 import TextField from './TextField.vue'
@@ -25,12 +26,12 @@ const password = ref('')
       />
       <div class="row">
         <BaseButton type="submit" tone="pink" :disabled="!password.trim()">Join</BaseButton>
-        <BaseButton @click="emit('leave')">Back to home</BaseButton>
+        <BackButton @click="emit('leave')">Back to menu</BackButton>
       </div>
     </form>
     <div v-else class="row">
       <BaseButton v-if="canRetry" tone="pink" @click="emit('retry')">Try again</BaseButton>
-      <BaseButton @click="emit('leave')">Back to home</BaseButton>
+      <BackButton @click="emit('leave')">Back to menu</BackButton>
     </div>
   </PaperCard>
 </template>

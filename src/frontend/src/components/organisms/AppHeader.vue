@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import BackButton from '../atoms/BackButton.vue'
+
 /** Without a `leaveLabel`, there is nothing to leave. */
 defineProps<{ leaveLabel?: string }>()
 const emit = defineEmits<{ leave: [] }>()
@@ -7,7 +9,7 @@ const emit = defineEmits<{ leave: [] }>()
 <template>
   <header class="header">
     <span class="brand">Blindtest</span>
-    <button v-if="leaveLabel" type="button" class="leave" @click="emit('leave')">{{ leaveLabel }}</button>
+    <BackButton v-if="leaveLabel" class="leave" @click="emit('leave')">{{ leaveLabel }}</BackButton>
   </header>
 </template>
 
@@ -31,17 +33,6 @@ const emit = defineEmits<{ leave: [] }>()
 }
 .leave {
   margin-left: auto;
-  min-height: 44px;
-  padding: 0 14px;
-  font-weight: 700;
-  text-decoration: underline;
-  background: var(--ink);
-  color: var(--pink);
-  border: 0;
-  cursor: pointer;
-}
-.leave:hover {
-  color: var(--cream);
 }
 
 @media (max-width: 640px) {
@@ -51,10 +42,6 @@ const emit = defineEmits<{ leave: [] }>()
   .brand {
     padding: 9px 10px;
     font-size: 1rem;
-  }
-  .leave {
-    padding: 0 10px;
-    font-size: 0.85rem;
   }
 }
 </style>

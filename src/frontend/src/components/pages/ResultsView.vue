@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import cover from '../../assets/bg-ai.png'
 import { rankPlayers } from '../../lib/ranking'
 import type { Session } from '../../lib/session'
+import BackButton from '../atoms/BackButton.vue'
 import BaseButton from '../atoms/BaseButton.vue'
 import ObiCard from '../molecules/ObiCard.vue'
 import PaperCard from '../molecules/PaperCard.vue'
@@ -28,7 +29,7 @@ const winners = computed(() => ranking.value.filter((r) => r.rank === 1).map((r)
       <RankingChart :ranking="ranking" :my-id="session.view.myId" />
       <div v-if="host" class="row">
         <BaseButton tone="pink" size="large" @click="host.start()">Start a new game</BaseButton>
-        <BaseButton size="large" @click="host.backToLobby()">Back to the lobby</BaseButton>
+        <BackButton @click="host.backToLobby()">Back to the lobby</BackButton>
       </div>
       <p v-else>Waiting for the host…</p>
     </ObiCard>

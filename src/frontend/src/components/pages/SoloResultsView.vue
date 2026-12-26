@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { SoloSession } from '../../lib/soloSession'
+import BackButton from '../atoms/BackButton.vue'
 import BaseButton from '../atoms/BaseButton.vue'
 import ObiCard from '../molecules/ObiCard.vue'
 
@@ -17,7 +18,7 @@ const score = computed(() => state.value.players[0].score)
     <p>You found {{ score }} {{ score === 1 ? 'song' : 'songs' }} out of {{ state.totalRounds }}.</p>
     <div class="row">
       <BaseButton tone="pink" size="large" @click="session.start()">Play again</BaseButton>
-      <BaseButton size="large" @click="session.backToLobby()">Change the options</BaseButton>
+      <BackButton @click="session.backToLobby()">Back to the options</BackButton>
     </div>
   </ObiCard>
 </template>

@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { isWebLink } from '../../lib/songDraft'
+import AppIcon from '../atoms/AppIcon.vue'
+import SongThumbnail from '../atoms/SongThumbnail.vue'
 import TextAreaField from './TextAreaField.vue'
 import TextField from './TextField.vue'
 
@@ -16,24 +18,31 @@ const name = computed(() => `song ${props.number}`)
 
 <template>
   <li class="song" :class="{ invalid: problem }">
-    <span class="number" aria-hidden="true">{{ String(number).padStart(2, '0') }}</span>
-    <TextField
-      v-model="url"
-      label="Link"
-      placeholder="https://www.youtube.com/watch?v=…"
-      inputmode="url"
-      autocomplete="off"
-      spellcheck="false"
-      :aria-label="`Link of ${name}`"
-    />
-    <TextField
-      v-model="start"
-      label="Start (s)"
-      placeholder="Random"
-      inputmode="decimal"
-      autocomplete="off"
-      :aria-label="`Start of ${name}, in seconds`"
-    />
+    <div class="media">
+      <span class="number" aria-hidden="true">{{ String(number).padStart(2, '0') }}</span>
+      <SongThumbnail :url="url" />
+    </div>
+    <div class="link">
+      <TextField
+        v-model="url"
+        label="Link"
+        placeholder="https://www.youtube.com/watch?v=…"
+        inputmode="url"
+        autocomplete="off"
+        spellcheck="false"
+        :aria-label="`Link of ${name}`"
+      />
+    </div>
+    <div class="start">
+      <TextField
+        v-model="start"
+        label="Start (s)"
+        placeholder="Random"
+        inputmode="decimal"
+        autocomplete="off"
+        :aria-label="`Start of ${name}, in seconds`"
+      />
+    </div>
     <div class="answers">
       <TextAreaField
         v-model="answers"
@@ -44,8 +53,19 @@ const name = computed(() => `song ${props.number}`)
       />
     </div>
     <div class="actions">
-      <a v-if="safeUrl" :href="safeUrl" target="_blank" rel="noopener noreferrer" :aria-label="`Open ${name}`">Open</a>
-      <button type="button" :aria-label="`Remove ${name}`" @click="emit('remove')">Remove</button>
+      <a
+        v-if="safeUrl"
+        :href="safeUrl"
+        target="_blank"
+        rel="noopener noreferrer"
+        title="Open the link"
+        :aria-label="`Open ${name}`"
+      >
+        <AppIcon name="open" />
+      </a>
+      <button type="button" class="remove" title="Remove" :aria-label="`Remove ${name}`" @click="emit('remove')">
+        <AppIcon name="trash" />
+      </button>
     </div>
     <p v-if="problem" class="error">{{ problem }}</p>
   </li>
@@ -54,7 +74,7 @@ const name = computed(() => `song ${props.number}`)
 <style scoped>
 .song {
   display: grid;
-  grid-template-columns: 2.4em minmax(0, 1fr) 110px;
+  grid-template-columns: 120px minmax(0, 1fr) 110px;
   gap: 12px;
   padding: 14px;
   scroll-margin: 20px;
@@ -64,8 +84,13 @@ const name = computed(() => `song ${props.number}`)
 .invalid {
   background: var(--red-soft);
 }
+.media {
+  grid-row: 1 / 3;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 .number {
-  padding-top: 32px;
   font-family: var(--font-mono);
   color: var(--navy);
 }
@@ -75,20 +100,27 @@ const name = computed(() => `song ${props.number}`)
 .actions {
   display: flex;
   flex-direction: column;
+  align-items: center;
   justify-content: flex-end;
 }
 .actions > * {
-  min-height: 44px;
+  width: 44px;
+  height: 44px;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0;
-  font-weight: 700;
-  text-decoration: underline;
+  font-size: 1.3rem;
   color: var(--navy);
   background: none;
   border: 0;
   cursor: pointer;
+}
+.actions .remove {
+  color: var(--red);
+}
+.invalid .remove {
+  color: #8f1d29; /* the red above is hard to see on the pink row */
 }
 .error {
   grid-column: 2 / -1;
@@ -97,27 +129,24 @@ const name = computed(() => `song ${props.number}`)
 
 @media (max-width: 640px) {
   .song {
-    grid-template-columns: 110px minmax(0, 1fr);
+    grid-template-columns: 110px minmax(0, 1fr) 44px;
   }
   .number {
     display: none;
   }
-  .number + *,
-  .answers,
+  .media {
+    grid-row: 2;
+    align-self: end;
+  }
+  .link,
   .error {
     grid-column: 1 / -1;
   }
+  .start {
+    grid-column: 2 / -1;
+  }
   .answers {
-    order: 1;
-  }
-  .error {
-    order: 2;
-  }
-  .actions {
-    flex-direction: row;
-    justify-content: flex-end;
-    align-items: flex-end;
-    gap: 16px;
+    grid-column: 1 / 3;
   }
 }
 </style>
