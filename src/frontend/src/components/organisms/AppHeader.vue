@@ -1,12 +1,11 @@
 <script setup lang="ts">
-defineProps<{ roomCode?: string; canLeave: boolean }>()
+defineProps<{ canLeave: boolean }>()
 const emit = defineEmits<{ leave: [] }>()
 </script>
 
 <template>
   <header class="header">
     <span class="brand">Blindtest</span>
-    <span v-if="roomCode" class="room"><span class="prefix">Room </span>{{ roomCode }}</span>
     <button v-if="canLeave" type="button" class="leave" @click="emit('leave')">Leave room</button>
   </header>
 </template>
@@ -28,15 +27,6 @@ const emit = defineEmits<{ leave: [] }>()
   text-transform: uppercase;
   background: var(--ink);
   color: var(--cream);
-}
-.room {
-  padding: 4px 10px;
-  font-family: var(--font-mono);
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  white-space: nowrap;
-  background: var(--pink);
-  border: var(--outline);
 }
 .leave {
   margin-left: auto;
@@ -61,18 +51,9 @@ const emit = defineEmits<{ leave: [] }>()
     padding: 9px 10px;
     font-size: 1rem;
   }
-  .room {
-    padding: 4px 6px;
-    font-size: 0.75rem;
-  }
   .leave {
     padding: 0 10px;
     font-size: 0.85rem;
-  }
-}
-@media (max-width: 400px) {
-  .prefix {
-    display: none;
   }
 }
 </style>

@@ -30,7 +30,7 @@ const heading = computed(() => {
 
 <template>
   <div class="layout">
-    <ObiCard tone="navy" word="BLINDTEST">
+    <ObiCard tone="navy" :word="`ROOM ${view.roomCode}`">
       <template #band>
         <span class="label">Song</span>
         <span class="round">{{ String(state.round).padStart(2, '0') }}</span>

@@ -6,8 +6,8 @@ defineProps<{ tone: 'navy' | 'pink' | 'red'; word: string }>()
 <template>
   <section class="card">
     <div class="band" :class="tone">
-      <div class="top"><slot name="band" /></div>
-      <span class="word" aria-hidden="true">{{ word }}</span>
+      <div v-if="$slots.band" class="top"><slot name="band" /></div>
+      <span class="word">{{ word }}</span>
     </div>
     <div class="body"><slot /></div>
   </section>

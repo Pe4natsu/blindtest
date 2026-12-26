@@ -20,8 +20,7 @@ const host = computed(() => (props.session.role === 'host' ? props.session : nul
 
 <template>
   <div class="layout">
-    <ObiCard tone="pink" word="BLINDTEST">
-      <template #band><span class="label">Lobby</span></template>
+    <ObiCard tone="pink" word="LOBBY">
       <RoomPanel :room-code="view.roomCode" :is-locked="state.locked" />
       <template v-if="host">
         <SongListPanel :host="host" @edit="emit('editSongs')" />

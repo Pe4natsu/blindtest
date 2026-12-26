@@ -8,7 +8,7 @@ const version: string = import.meta.env.VITE_APP_VERSION
   <section class="cover">
     <img :src="cover" alt="A girl with headphones, eyes closed, enjoying the music" />
     <div class="band" aria-hidden="true">
-      <span class="word">Blindtest</span>
+      <span class="word">Home page</span>
       <span class="reference label">{{ version }}</span>
     </div>
     <span class="sticker" aria-hidden="true">Peanatsu</span>

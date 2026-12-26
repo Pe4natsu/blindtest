@@ -86,7 +86,7 @@ useAltClickToOpen()
     <span>Alt+click anything to open its file</span>
   </nav>
 
-  <AppHeader :room-code="session && current !== 'lobby' ? 'K7M2Q' : undefined" :can-leave="session !== null" />
+  <AppHeader :can-leave="session !== null" />
   <main :key="viewKey">
     <HomeView v-if="current === 'home'" initial-code="" @edit-songs="show('songs')" />
     <SongEditorView

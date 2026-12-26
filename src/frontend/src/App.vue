@@ -105,11 +105,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <AppHeader
-    :room-code="session?.view.state?.phase === 'lobby' ? undefined : session?.view.roomCode"
-    :can-leave="session !== null && !editedList"
-    @leave="leave"
-  />
+  <AppHeader :can-leave="session !== null && !editedList" @leave="leave" />
   <p v-if="session?.view.status === 'reconnecting'" class="notice" role="status">Connection lost. Reconnecting…</p>
   <main>
     <SongEditorView v-if="editedList" :list="editedList" @apply="applySongs" @close="editedList = null" />
