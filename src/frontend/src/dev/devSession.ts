@@ -160,6 +160,7 @@ export function createDevSession({ phase, role, stage, playerCount }: DevOptions
     ...solo,
     role: 'host',
     password,
+    passwordHash: shallowRef(null),
     connectedPlayers: 0,
     suspend: () => {},
     setPassword: act((value: string) => (password.value = value.trim())),

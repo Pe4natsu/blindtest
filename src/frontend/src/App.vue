@@ -52,23 +52,27 @@ function applySongs(list: StoredSongList): void {
   if (s && s.role !== 'player') s.setSongs(list.songs, list.source)
 }
 
+/** Kept in memory only, for "Try again". After a refresh the player's ticket replaces it. */
+let joinPassword = ''
+
 function joinGame(code: string, name: string, password: string, ticket = ''): void {
-  const join = { code, name, password, ticket }
+  const join = { code, name, ticket }
+  joinPassword = password
   clearSavedSession()
   saveLastJoin(join)
-  session.value = new ClientSession(join)
+  session.value = new ClientSession(join, password)
 }
 
-function rejoin(password?: string): void {
+function rejoin(password = joinPassword): void {
   const last = loadLastJoin()
-  if (last) joinGame(last.code, last.name, password ?? last.password, last.ticket)
+  if (last) joinGame(last.code, last.name, password, last.ticket)
 }
 
 // A refreshed page still has its room in the address bar: go straight back in.
 const savedHost = takeSavedHost(initialCode.value)
 if (savedHost) {
   const me = savedHost.game.players.find((p) => p.isHost)
-  session.value = new HostSession(me?.name ?? '', savedHost.password, savedHost)
+  session.value = new HostSession(me?.name ?? '', '', savedHost)
 } else if (initialCode.value && loadLastJoin()?.code === initialCode.value) {
   rejoin()
 } else if (!initialCode.value) {

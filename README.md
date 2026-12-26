@@ -15,7 +15,7 @@ The home page is a short menu: **Solo mode**, **Multiplayer** (host or join a ga
 ### Multiplayer
 
 1. Choose **Multiplayer**, then **Host a game**. Pick a username and **Create a room**. Share the room code or the invite link, which is simply the site address followed by the code, e.g. `https://<user>.github.io/blindtest/K7M2Q`. The host's address bar shows it too.
-   For a private game, give the room a **password** when creating it, or set one in the lobby. Players then need it to join, and a change applies to the next people who join. The password stays in the host's browser: it is never sent to players.
+   For a private game, give the room a **password** when creating it, or set one in the lobby. Players then need it to join, and a change applies to the next people who join. The password stays in the host's browser: it is never sent to players, and only a hash of it is saved, so it can't be shown again after a refresh.
 2. In the lobby, load a song list and adjust the settings (number of songs, snippet length, time to guess, typos allowed…), then **Start the game**.
 3. For each song the host clicks **Play**: every device plays a snippet and the guessing timer starts. Players type the title. Case, accents and punctuation don't matter, and typos are tolerated: up to 2 in titles of 5 to 9 characters, 4 in longer ones (two swapped letters count as one). A guess that is closer to another title of the song list is refused, so "Naruto" doesn't pass for "Boruto". Everyone can see who has found it.
 4. The host clicks **Reveal** to show the video and the answer, then **Next**.

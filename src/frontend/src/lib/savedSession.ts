@@ -3,6 +3,7 @@
  * survives a refresh and is gone once the tab is closed.
  */
 import type { SavedGame } from './localSession'
+import type { PasswordHash } from './passwordHash'
 
 const JOIN_KEY = 'blindtest.lastJoin'
 const SOLO_KEY = 'blindtest.solo'
@@ -13,8 +14,7 @@ const RELEASED_KEY = 'blindtest.hostReleased'
 export interface LastJoin {
   code: string
   name: string
-  password: string
-  /** Given by the host on the first join: gets the player back in even if the password changed. */
+  /** Given by the host on the first join: gets the player back in without the password. */
   ticket: string
 }
 
@@ -22,7 +22,9 @@ export interface SavedHost extends SavedGame {
   code: string
   /** Proves to the PeerJS server that the room is ours. */
   token: string
-  password: string
+  isLocked: boolean
+  /** Null if the room is open, or if the password could not be hashed. */
+  passwordHash: PasswordHash | null
   tickets: [clientId: string, ticket: string][]
 }
 

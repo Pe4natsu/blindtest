@@ -1,6 +1,7 @@
 import { Peer, type DataConnection } from 'peerjs'
-import { reactive, ref } from 'vue'
+import { reactive, ref, shallowRef } from 'vue'
 import { LocalSession, type BaseSession, type SessionView } from './localSession'
+import { hashPassword, matchesHash, type PasswordHash } from './passwordHash'
 import {
   cleanPassword,
   parseClientMessage,
@@ -13,6 +14,8 @@ import { releaseHost, saveHost, saveLastJoin, type LastJoin, type SavedHost } fr
 import type { SoloSession } from './soloSession'
 
 export type { SessionView } from './localSession'
+
+type JoinMessage = Extract<ClientMessage, { t: 'join' }>
 
 /** Prefix that keeps our room ids apart from other apps on the public PeerJS server. */
 const PEER_ID_PREFIX = 'blindtest-v1-'
@@ -86,8 +89,13 @@ function describePeerError(type: string, fallback: string): string {
 /** Runs the game in this browser and relays it to the players. */
 export class HostSession extends LocalSession {
   readonly role = 'host' as const
-  /** Players must give this to join; '' means anyone with the room code can join. */
-  readonly password = ref('')
+  /**
+   * Players must give this to join; '' means anyone with the room code can join. Null after a refresh
+   * of a protected room: the password itself is not saved, only its hash.
+   */
+  readonly password = ref<string | null>('')
+  /** Null while there is nothing to check a password against after a refresh. */
+  readonly passwordHash = shallowRef<PasswordHash | null>(null)
   private peer: Peer | null = null
   private readonly players = new Map<DataConnection, string | null>()
   private readonly lastSeen = new Map<DataConnection, number>()
@@ -99,7 +107,12 @@ export class HostSession extends LocalSession {
   /** With `saved`, takes up the room this tab was hosting before a refresh. */
   constructor(name: string, password = '', saved?: SavedHost) {
     super(clientId(), name, saved)
-    this.password.value = cleanPassword(password)
+    if (saved?.isLocked) {
+      this.password.value = null
+      this.passwordHash.value = saved.passwordHash
+    } else {
+      this.changePassword(password)
+    }
     this.token = saved?.token ?? randomId()
     this.tickets = new Map(saved?.tickets)
     this.view.roomCode = saved?.code ?? ''
@@ -169,35 +182,11 @@ export class HostSession extends LocalSession {
         return
       }
       const isKnown = msg.ticket !== '' && this.tickets.get(msg.clientId) === msg.ticket
-      if (this.password.value && !isKnown && msg.password !== this.password.value) {
-        const message = msg.password ? 'Wrong password.' : 'This room is protected by a password.'
-        setTimeout(() => {
-          this.send(conn, { t: 'error', message, code: 'password' })
-          // Give the message time to arrive, then hang up.
-          setTimeout(() => {
-            this.drop(conn)
-            conn.close()
-          }, 1000)
-        }, WRONG_PASSWORD_DELAY_MS)
-        return
-      }
-      if (!this.game.hasPlayer(msg.clientId) && this.game.playerCount >= MAX_PLAYERS) {
-        this.send(conn, { t: 'error', message: 'The room is full.' })
-        return
-      }
-      // Same browser joining again (e.g. a reloaded tab): forget its previous connection.
-      for (const [other, id] of this.players) {
-        if (other !== conn && id === msg.clientId) {
-          this.players.delete(other)
-          other.close()
-        }
-      }
-      this.players.set(conn, msg.clientId)
-      const ticket = isKnown ? msg.ticket : randomId()
-      this.tickets.set(msg.clientId, ticket)
-      this.send(conn, { t: 'welcome', ticket })
-      this.game.join(msg.clientId, msg.name)
-      this.sync()
+      if (isKnown) this.admit(conn, msg, msg.ticket)
+      else if (!this.isLocked || msg.password === this.password.value) this.admit(conn, msg, randomId())
+      else if (!msg.password) this.refuse(conn, 'This room is protected by a password.')
+      else if (this.password.value === null) void this.checkHash(conn, msg)
+      else this.refuse(conn, 'Wrong password.')
     } else if (msg.t === 'answer') {
       const id = this.players.get(conn)
       if (!id) return
@@ -206,6 +195,46 @@ export class HostSession extends LocalSession {
       this.send(conn, { t: 'result', correct: result === 'correct' })
       this.sync()
     }
+  }
+
+  /** After a refresh, the hash is all that is left to check a password against. */
+  private async checkHash(conn: DataConnection, msg: JoinMessage): Promise<void> {
+    const hash = this.passwordHash.value
+    if (!hash) return this.refuse(conn, 'The host has to set the room password again.')
+    const isRight = await matchesHash(msg.password, hash)
+    if (this.closed || !this.players.has(conn)) return
+    if (isRight && this.passwordHash.value === hash) this.admit(conn, msg, randomId())
+    else this.refuse(conn, 'Wrong password.')
+  }
+
+  private refuse(conn: DataConnection, message: string): void {
+    setTimeout(() => {
+      this.send(conn, { t: 'error', message, code: 'password' })
+      // Give the message time to arrive, then hang up.
+      setTimeout(() => {
+        this.drop(conn)
+        conn.close()
+      }, 1000)
+    }, WRONG_PASSWORD_DELAY_MS)
+  }
+
+  private admit(conn: DataConnection, msg: JoinMessage, ticket: string): void {
+    if (!this.game.hasPlayer(msg.clientId) && this.game.playerCount >= MAX_PLAYERS) {
+      this.send(conn, { t: 'error', message: 'The room is full.' })
+      return
+    }
+    // Same browser joining again (e.g. a reloaded tab): forget its previous connection.
+    for (const [other, id] of this.players) {
+      if (other !== conn && id === msg.clientId) {
+        this.players.delete(other)
+        other.close()
+      }
+    }
+    this.players.set(conn, msg.clientId)
+    this.tickets.set(msg.clientId, ticket)
+    this.send(conn, { t: 'welcome', ticket })
+    this.game.join(msg.clientId, msg.name)
+    this.sync()
   }
 
   private checkConnections(): void {
@@ -244,7 +273,8 @@ export class HostSession extends LocalSession {
     saveHost({
       code: this.view.roomCode,
       token: this.token,
-      password: this.password.value,
+      isLocked: this.isLocked,
+      passwordHash: this.passwordHash.value,
       songSource: this.songSource.value,
       tickets: [...this.tickets],
       game: this.game.snapshot(),
@@ -253,11 +283,23 @@ export class HostSession extends LocalSession {
 
   /** Applies to the next people who join; players already in the room stay. */
   setPassword(password: string): void {
-    this.password.value = cleanPassword(password)
+    this.changePassword(password)
     // People who already left need the new password to come back.
     const present = new Set(this.players.values())
     for (const id of this.tickets.keys()) if (!present.has(id)) this.tickets.delete(id)
     this.sync()
+  }
+
+  private changePassword(password: string): void {
+    const cleaned = cleanPassword(password)
+    this.password.value = cleaned
+    this.passwordHash.value = null
+    if (!cleaned) return
+    void hashPassword(cleaned).then((hash) => {
+      if (this.password.value !== cleaned) return
+      this.passwordHash.value = hash
+      this.save()
+    })
   }
 
   get connectedPlayers(): number {
@@ -299,7 +341,10 @@ export class ClientSession implements BaseSession {
   /** Set while the connection is lost: when to stop trying to get it back. */
   private giveUpAt: number | null = null
 
-  constructor(private readonly join: LastJoin) {
+  constructor(
+    private readonly join: LastJoin,
+    private readonly password: string,
+  ) {
     this.view = reactive<SessionView>({
       roomCode: normalizeRoomCode(join.code),
       myId: clientId(),
@@ -348,8 +393,9 @@ export class ClientSession implements BaseSession {
     conn.on('open', () => {
       if (this.conn !== conn) return
       clearTimeout(this.timeout)
-      const { name, password, ticket } = this.join
-      conn.send({ t: 'join', clientId: this.view.myId, name, password: cleanPassword(password), ticket } satisfies ClientMessage)
+      const { name, ticket } = this.join
+      const password = cleanPassword(this.password)
+      conn.send({ t: 'join', clientId: this.view.myId, name, password, ticket } satisfies ClientMessage)
       this.lastSeen = Date.now()
       this.heartbeat = setInterval(() => {
         if (Date.now() - this.lastSeen > SILENCE_TIMEOUT_MS) lost()

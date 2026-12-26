@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { MAX_PASSWORD_LENGTH } from '../../lib/protocol'
 import type { HostSession } from '../../lib/session'
 import BaseButton from '../atoms/BaseButton.vue'
@@ -9,7 +9,14 @@ import TextField from '../molecules/TextField.vue'
 const props = defineProps<{ host: HostSession }>()
 
 // The host edits a draft; it only applies when submitted.
-const draft = ref(props.host.password.value)
+const draft = ref(props.host.password.value ?? '')
+
+const hint = computed(() => {
+  if (props.host.password.value !== null) return 'Only new players need it. Players already here stay in.'
+  return props.host.passwordHash.value
+    ? "Your password still works, it just can't be shown after a refresh."
+    : 'The refresh lost your password: set it again to let new players in.'
+})
 </script>
 
 <template>
@@ -18,15 +25,15 @@ const draft = ref(props.host.password.value)
       <TextField
         v-model="draft"
         label="Room password"
-        placeholder="None"
+        :placeholder="host.password.value === null ? 'Hidden' : 'None'"
         :maxlength="MAX_PASSWORD_LENGTH"
         autocomplete="off"
       />
       <BaseButton type="submit" tone="pink" size="small" :disabled="draft.trim() === host.password.value">
-        {{ draft.trim() || !host.password.value ? 'Set password' : 'Remove password' }}
+        {{ draft.trim() || host.password.value === '' ? 'Set password' : 'Remove password' }}
       </BaseButton>
     </form>
-    <p>Only new players need it. Players already here stay in.</p>
+    <p>{{ hint }}</p>
   </PaperCard>
 </template>
 
