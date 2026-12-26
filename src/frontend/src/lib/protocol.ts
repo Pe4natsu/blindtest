@@ -72,11 +72,13 @@ export type GameState = Omit<PublicState, 'locked'>
 export type HostMessage =
   | { t: 'state'; state: PublicState }
   | { t: 'result'; correct: boolean }
+  | { t: 'welcome'; ticket: string }
+  | { t: 'closed' }
   | { t: 'error'; message: string; code?: 'password' }
   | { t: 'ping' }
 
 export type ClientMessage =
-  | { t: 'join'; clientId: string; name: string; password: string }
+  | { t: 'join'; clientId: string; name: string; password: string; ticket: string }
   | { t: 'answer'; text: string }
   | { t: 'ping' }
 
@@ -91,7 +93,8 @@ export function parseClientMessage(raw: unknown): ClientMessage | null {
   if (msg.t === 'join' && typeof msg.clientId === 'string' && typeof msg.name === 'string') {
     if (msg.clientId.length === 0 || msg.clientId.length > 64) return null
     const password = typeof msg.password === 'string' ? cleanPassword(msg.password) : ''
-    return { t: 'join', clientId: msg.clientId, name: msg.name, password }
+    const ticket = typeof msg.ticket === 'string' ? msg.ticket.slice(0, 64) : ''
+    return { t: 'join', clientId: msg.clientId, name: msg.name, password, ticket }
   }
   if (msg.t === 'answer' && typeof msg.text === 'string') {
     return { t: 'answer', text: msg.text.slice(0, MAX_ANSWER_LENGTH) }
@@ -106,6 +109,8 @@ export function parseHostMessage(raw: unknown): HostMessage | null {
   if (msg.t === 'state' && typeof msg.state === 'object' && msg.state !== null) return msg as HostMessage
   if (msg.t === 'result' && typeof msg.correct === 'boolean') return msg as HostMessage
   if (msg.t === 'error' && typeof msg.message === 'string') return msg as HostMessage
+  if (msg.t === 'welcome' && typeof msg.ticket === 'string') return msg as HostMessage
+  if (msg.t === 'closed') return { t: 'closed' }
   if (msg.t === 'ping') return { t: 'ping' }
   return null
 }

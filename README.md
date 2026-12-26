@@ -17,7 +17,7 @@ A multiplayer blind test that runs entirely in the browser: a static [Vue](https
 4. The host clicks **Reveal** to show the video and the answer, then **Next**.
 5. At the end, the ranking is shown and the host can start a new game. The host can also click **End game** at any time: the ranking then counts only the songs played so far.
 
-Keep the host's tab open: closing it ends the room. A player who loses their connection can rejoin with the same browser and gets their score back.
+Keep the host's tab open: closing it ends the room. Everyone, host included, can refresh the page and go straight back into the game: scores and the timer are kept. Players who lose their connection reconnect by themselves.
 
 ## Song lists
 

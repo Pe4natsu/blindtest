@@ -73,6 +73,23 @@ describe('HostGame', () => {
     expect(game.publicState()).toMatchObject({ phase: 'ended', totalRounds: 1 })
   })
 
+  it('carries on from a snapshot after the host refreshes', () => {
+    game.start()
+    game.play()
+    game.submit('p1', rightAnswer())
+    time += 5000
+    const snapshot = JSON.parse(JSON.stringify(game.snapshot()))
+
+    game = new HostGame('host', 'Host', () => time)
+    game.restore(snapshot)
+    expect(alice()).toMatchObject({ score: 1, status: 'found', connected: false })
+    expect(game.publicState()).toMatchObject({ phase: 'round', round: 1, totalRounds: 2, guessRemainingMs: 25_000 })
+    expect(game.join('p1', 'Alice')).toMatchObject({ score: 1, connected: true })
+    game.reveal()
+    game.next()
+    expect(game.publicState()).toMatchObject({ phase: 'round', round: 2 })
+  })
+
   it('goes back to the lobby when ended before any song', () => {
     game.start()
     game.end()

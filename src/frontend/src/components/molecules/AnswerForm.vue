@@ -14,13 +14,20 @@ const isShaking = ref(false)
 const state = computed(() => props.session.view.state!)
 const status = computed(() => state.value.players.find((p) => p.id === props.session.view.myId)?.status)
 const isTimeUp = computed(() => props.remainingMs !== null && props.remainingMs <= 0)
+const isReconnecting = computed(() => props.session.view.status === 'reconnecting')
 const canAnswer = computed(
-  () => state.value.phase === 'round' && props.remainingMs !== null && !isTimeUp.value && status.value !== 'found',
+  () =>
+    !isReconnecting.value &&
+    state.value.phase === 'round' &&
+    props.remainingMs !== null &&
+    !isTimeUp.value &&
+    status.value !== 'found',
 )
 
 const placeholder = computed(() => {
   if (state.value.phase === 'revealed') return 'Song revealed'
   if (status.value === 'found') return 'Well done!'
+  if (isReconnecting.value) return 'Reconnecting…'
   if (props.remainingMs === null) return 'Get ready…'
   if (isTimeUp.value) return "Time's up!"
   return 'Type the title…'

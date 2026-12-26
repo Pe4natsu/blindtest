@@ -24,6 +24,19 @@ interface Round {
   start: number
 }
 
+/** The whole game as plain data, to carry it over a refresh of the host's page. */
+export interface GameSnapshot {
+  settings: Settings
+  songs: Song[]
+  players: PlayerInfo[]
+  phase: Phase
+  rounds: Round[]
+  roundIndex: number
+  playback: Playback | null
+  playCounter: number
+  guessStartedAt: number | null
+}
+
 /**
  * The authoritative game, run in the host's browser. It knows nothing about the network:
  * HostSession calls it and broadcasts `publicState()` after every change.
@@ -226,6 +239,28 @@ export class HostGame {
       guessRemainingMs: this.phase === 'round' ? this.remainingMs() : null,
       revealedAnswers: this.phase === 'revealed' ? this.rounds[this.roundIndex].song.answers.slice() : null,
     }
+  }
+
+  snapshot(): GameSnapshot {
+    return {
+      settings: this.settings,
+      songs: this.songs,
+      players: [...this.players.values()],
+      phase: this.phase,
+      rounds: this.rounds,
+      roundIndex: this.roundIndex,
+      playback: this.playback,
+      playCounter: this.playCounter,
+      guessStartedAt: this.guessStartedAt,
+    }
+  }
+
+  /** Everyone but the host is disconnected until their browser joins again. */
+  restore(snapshot: GameSnapshot): void {
+    const { players, ...rest } = structuredClone(snapshot)
+    Object.assign(this, rest)
+    this.players = new Map(players.map((p) => [p.id, p]))
+    for (const player of players) this.disconnect(player.id)
   }
 
   private finish(): void {

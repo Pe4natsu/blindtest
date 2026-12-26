@@ -8,7 +8,13 @@ describe('parseClientMessage', () => {
       clientId: 'abc',
       name: 'Alice',
       password: 'secret',
+      ticket: '',
     })
+  })
+
+  it('keeps the ticket of a returning player', () => {
+    expect(parseClientMessage({ t: 'join', clientId: 'abc', name: 'Alice', ticket: 't1' })).toMatchObject({ ticket: 't1' })
+    expect(parseClientMessage({ t: 'join', clientId: 'abc', name: 'Alice', ticket: 42 })).toMatchObject({ ticket: '' })
   })
 
   it('treats a missing or malformed password as none', () => {

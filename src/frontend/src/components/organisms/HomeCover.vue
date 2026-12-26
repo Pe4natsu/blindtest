@@ -9,10 +9,10 @@ import cover from '../../assets/bg-ai.png'
       <span class="word">Blindtest</span>
       <span class="reference label">BT-001</span>
     </div>
-    <span class="sticker" aria-hidden="true">First press</span>
+    <span class="sticker" aria-hidden="true">Peanatsu</span>
     <div class="words">
       <h1>Guess the opening.</h1>
-      <p>A blindtest for friends, right in the browser.</p>
+      <p>A blindtest application for anime and series.</p>
     </div>
   </section>
 </template>
@@ -23,6 +23,7 @@ import cover from '../../assets/bg-ai.png'
   border: var(--outline);
   box-shadow: 8px 8px 0 var(--ink);
 }
+
 img {
   display: block;
   width: 100%;
@@ -30,6 +31,7 @@ img {
   object-fit: cover;
   object-position: 62% 100%;
 }
+
 .band {
   position: absolute;
   inset: 0 auto 0 0;
@@ -42,6 +44,7 @@ img {
   background: var(--cream);
   border-right: var(--outline);
 }
+
 .word {
   writing-mode: vertical-rl;
   font-family: var(--font-display);
@@ -51,6 +54,7 @@ img {
   text-transform: uppercase;
   color: var(--navy);
 }
+
 .sticker {
   position: absolute;
   top: 24px;
@@ -62,6 +66,7 @@ img {
   border: var(--outline);
   transform: rotate(8deg);
 }
+
 .words {
   position: absolute;
   left: 112px;
@@ -72,6 +77,7 @@ img {
   align-items: flex-start;
   gap: 4px;
 }
+
 h1 {
   padding: 4px 12px;
   font-family: var(--font-display);
@@ -81,6 +87,7 @@ h1 {
   background: var(--ink);
   color: var(--cream);
 }
+
 p {
   padding: 4px 12px;
   font-size: 0.95rem;
@@ -92,30 +99,37 @@ p {
   img {
     aspect-ratio: 4 / 3;
   }
+
   .band {
     width: 48px;
     padding: 14px 0;
   }
+
   .word {
     font-size: 1.4rem;
   }
+
   .reference {
     display: none;
   }
+
   .sticker {
     top: 14px;
     right: -6px;
     padding: 6px 10px;
     font-size: 0.8rem;
   }
+
   .words {
     left: 58px;
     right: 10px;
     bottom: 10px;
   }
+
   h1 {
     font-size: 1.2rem;
   }
+
   p {
     font-size: 0.8rem;
   }
