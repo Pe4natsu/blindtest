@@ -88,7 +88,7 @@ function describePeerError(type: string, fallback: string): string {
     case 'server-error':
     case 'socket-error':
     case 'socket-closed':
-      return 'Cannot reach the PeerJS server. Check your internet connection, or try again in a minute.'
+      return 'Cannot reach the PeerJS server. If your internet works, the server may be limiting your network: try another one (e.g. a phone hotspot) or wait up to an hour.'
     case 'webrtc':
       return 'The peer-to-peer connection failed (some networks block it).'
     default:
