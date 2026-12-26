@@ -1,12 +1,13 @@
 <script setup lang="ts">
-defineProps<{ canLeave: boolean }>()
+/** Without a `leaveLabel`, there is nothing to leave. */
+defineProps<{ leaveLabel?: string }>()
 const emit = defineEmits<{ leave: [] }>()
 </script>
 
 <template>
   <header class="header">
     <span class="brand">Blindtest</span>
-    <button v-if="canLeave" type="button" class="leave" @click="emit('leave')">Leave room</button>
+    <button v-if="leaveLabel" type="button" class="leave" @click="emit('leave')">{{ leaveLabel }}</button>
   </header>
 </template>
 

@@ -58,30 +58,24 @@ watch(
   () => state.value.round,
   () => (answer.value = ''),
 )
-watch(canAnswer, async (can) => {
-  if (!can) return
-  await nextTick()
-  input.value?.focus()
-})
+watch(
+  canAnswer,
+  async (can) => {
+    if (!can) return
+    await nextTick()
+    input.value?.focus()
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
   <form class="answer" @submit.prevent="handleSubmit">
-    <label class="question" :for="inputId">What's the title?</label>
+    <label class="question" :for="inputId">What's the title of the anime/series/movie?</label>
     <div class="row">
-      <input
-        :id="inputId"
-        ref="input"
-        v-model="answer"
-        class="input"
-        :class="[status, { shake: isShaking }]"
-        type="text"
-        :placeholder="placeholder"
-        :disabled="!canAnswer"
-        :maxlength="MAX_ANSWER_LENGTH"
-        autocomplete="off"
-        enterkeyhint="send"
-      />
+      <input :id="inputId" ref="input" v-model="answer" class="input" :class="[status, { shake: isShaking }]"
+        type="text" :placeholder="placeholder" :disabled="!canAnswer" :maxlength="MAX_ANSWER_LENGTH" autocomplete="off"
+        enterkeyhint="send" />
       <BaseButton class="submit" type="submit" tone="pink" :disabled="!canAnswer || !answer.trim()">Submit</BaseButton>
     </div>
     <p class="message" :class="status" role="status">{{ message }}</p>
@@ -94,51 +88,65 @@ watch(canAnswer, async (can) => {
   flex-direction: column;
   gap: 8px;
 }
+
 .question {
   font-weight: 700;
   color: var(--navy);
 }
+
 .input {
   flex: 1 1 140px;
   width: auto;
 }
+
 .input:disabled {
   background: var(--blush);
 }
+
 .input::placeholder {
   color: var(--muted);
   opacity: 1;
 }
+
 .input.found {
   background: var(--green);
 }
+
 .input.wrong {
   background: var(--red-soft);
 }
+
 .input.found::placeholder,
 .input.wrong::placeholder {
   color: var(--ink);
 }
+
 .submit {
   min-height: 50px;
 }
+
 .message {
   min-height: 1.5em;
   font-weight: 700;
 }
+
 .message.found {
   color: #1b6e35;
 }
+
 .message.wrong {
   color: #b3261e;
 }
+
 .shake {
   animation: shake 0.35s;
 }
+
 @keyframes shake {
   25% {
     transform: translateX(-6px);
   }
+
   75% {
     transform: translateX(6px);
   }

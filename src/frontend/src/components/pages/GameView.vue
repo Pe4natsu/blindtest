@@ -8,6 +8,8 @@ import LevelMeter from '../atoms/LevelMeter.vue'
 import AnswerForm from '../molecules/AnswerForm.vue'
 import HostDeck from '../molecules/HostDeck.vue'
 import ObiCard from '../molecules/ObiCard.vue'
+import SoloDeck from '../molecules/SoloDeck.vue'
+import SoloScore from '../molecules/SoloScore.vue'
 import MediaPlayer from '../organisms/MediaPlayer.vue'
 import TrackList from '../organisms/TrackList.vue'
 
@@ -16,6 +18,8 @@ const props = defineProps<{ session: Session }>()
 const view = computed(() => props.session.view)
 const state = computed(() => props.session.view.state!)
 const host = computed(() => (props.session.role === 'host' ? props.session : null))
+const solo = computed(() => (props.session.role === 'solo' ? props.session : null))
+const isFound = computed(() => state.value.players.find((p) => p.id === view.value.myId)?.status === 'found')
 const isRevealed = computed(() => state.value.phase === 'revealed')
 
 const remainingMs = useCountdown(() => props.session.view)
@@ -23,6 +27,7 @@ const secondsLeft = computed(() => (remainingMs.value === null ? null : Math.cei
 const level = computed(() => (remainingMs.value ?? 0) / (state.value.settings.guessSeconds * 1000))
 
 const heading = computed(() => {
+  if (isRevealed.value && solo.value) return isFound.value ? 'You found it!' : 'Not found'
   if (isRevealed.value) return 'Now playing'
   return state.value.playback ? 'Now guessing' : 'Up next'
 })
@@ -30,7 +35,7 @@ const heading = computed(() => {
 
 <template>
   <div class="layout">
-    <ObiCard tone="navy" :word="`ROOM ${view.roomCode}`">
+    <ObiCard tone="navy" :word="solo ? 'SOLO MODE' : `ROOM ${view.roomCode}`">
       <template #band>
         <span class="label">Song</span>
         <span class="round">{{ String(state.round).padStart(2, '0') }}</span>
@@ -56,16 +61,20 @@ const heading = computed(() => {
         </template>
       </MediaPlayer>
 
-      <div v-if="state.revealedAnswers" class="answers">
+      <div v-if="state.revealedAnswers" class="answers" :class="solo && (isFound ? 'found' : 'missed')">
         <h2 class="title big song-title">{{ state.revealedAnswers[0] }}</h2>
         <p v-if="state.revealedAnswers.length > 1">Also accepted: {{ state.revealedAnswers.slice(1).join(' / ') }}</p>
       </div>
 
       <AnswerForm v-show="!isRevealed" :session="session" :remaining-ms="remainingMs" />
       <HostDeck v-if="host" :host="host" :state="state" />
+      <SoloDeck v-if="solo" :session="solo" :state="state" />
     </ObiCard>
 
-    <aside><TrackList :players="state.players" :my-id="view.myId" show-scores /></aside>
+    <aside>
+      <SoloScore v-if="solo" :state="state" />
+      <TrackList v-else :players="state.players" :my-id="view.myId" show-scores />
+    </aside>
   </div>
 </template>
 
@@ -126,6 +135,17 @@ const heading = computed(() => {
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+.found,
+.missed {
+  padding: 12px 16px;
+  border: var(--outline);
+}
+.found {
+  background: var(--green);
+}
+.missed {
+  background: var(--red-soft);
 }
 
 @media (max-width: 640px) {

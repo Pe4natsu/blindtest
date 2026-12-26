@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { HostSession } from '../../lib/session'
+import type { LocalSession } from '../../lib/localSession'
 import { loadBundledSongList, saveSongList } from '../../lib/songStore'
 import { countTitles, loadSongListFromFile, loadSongListFromUrl, type Song } from '../../lib/songs'
 import BaseButton from '../atoms/BaseButton.vue'
 import JsonFileButton from '../molecules/JsonFileButton.vue'
 import TextField from '../molecules/TextField.vue'
 
-const props = defineProps<{ host: HostSession }>()
+const props = defineProps<{ host: LocalSession }>()
 const emit = defineEmits<{ edit: [] }>()
 
 const songUrl = ref(localStorage.getItem('blindtest.songUrl') ?? '')

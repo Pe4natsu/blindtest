@@ -30,6 +30,8 @@ img {
   display: block;
   width: 100%;
   aspect-ratio: 1;
+  min-height: 210px;
+  max-height: calc(100dvh - 140px); /* the whole page fits the screen */
   object-fit: cover;
   object-position: 62% 100%;
 }
@@ -101,9 +103,10 @@ p {
   background: var(--pink);
 }
 
-@media (max-width: 640px) {
+@media (max-width: 640px), (max-height: 500px) {
   img {
     aspect-ratio: 4 / 3;
+    max-height: 40dvh;
   }
 
   .band {

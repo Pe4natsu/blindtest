@@ -2,9 +2,10 @@
  * What this tab needs to get back into its room after a refresh. sessionStorage is per tab: it
  * survives a refresh and is gone once the tab is closed.
  */
-import type { GameSnapshot } from './game'
+import type { SavedGame } from './localSession'
 
 const JOIN_KEY = 'blindtest.lastJoin'
+const SOLO_KEY = 'blindtest.solo'
 const HOST_KEY = 'blindtest.host'
 /** Set when the host's page is unloaded, so that a duplicated tab does not take over a live room. */
 const RELEASED_KEY = 'blindtest.hostReleased'
@@ -17,14 +18,12 @@ export interface LastJoin {
   ticket: string
 }
 
-export interface SavedHost {
+export interface SavedHost extends SavedGame {
   code: string
   /** Proves to the PeerJS server that the room is ours. */
   token: string
   password: string
-  songSource: string
   tickets: [clientId: string, ticket: string][]
-  game: GameSnapshot
 }
 
 function load<T>(key: string): T | null {
@@ -40,13 +39,25 @@ export function loadLastJoin(): LastJoin | null {
   return load<LastJoin>(JOIN_KEY)
 }
 
-export function saveHost(host: SavedHost): void {
+function saveGame(key: string, game: SavedGame): void {
   try {
-    sessionStorage.setItem(HOST_KEY, JSON.stringify(host))
+    sessionStorage.setItem(key, JSON.stringify(game))
   } catch {
     // Storage full (a huge song list): the game goes on, it just can't survive a refresh.
-    sessionStorage.removeItem(HOST_KEY)
+    sessionStorage.removeItem(key)
   }
+}
+
+export function saveSolo(game: SavedGame): void {
+  saveGame(SOLO_KEY, game)
+}
+
+export function loadSolo(): SavedGame | null {
+  return load<SavedGame>(SOLO_KEY)
+}
+
+export function saveHost(host: SavedHost): void {
+  saveGame(HOST_KEY, host)
 }
 
 export function releaseHost(): void {
@@ -64,5 +75,5 @@ export function takeSavedHost(code: string): SavedHost | null {
 }
 
 export function clearSavedSession(): void {
-  for (const key of [JOIN_KEY, HOST_KEY, RELEASED_KEY]) sessionStorage.removeItem(key)
+  for (const key of [JOIN_KEY, SOLO_KEY, HOST_KEY, RELEASED_KEY]) sessionStorage.removeItem(key)
 }

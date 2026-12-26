@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { SETTING_LIMITS, type Settings } from '../../lib/protocol'
-import type { HostSession } from '../../lib/session'
+import type { LocalSession } from '../../lib/localSession'
 import { countTitles } from '../../lib/songs'
 
-const props = defineProps<{ host: HostSession; settings: Settings }>()
+const props = defineProps<{ host: LocalSession; settings: Settings }>()
 
 const NUMERIC_SETTINGS: { key: keyof typeof SETTING_LIMITS; label: string }[] = [
   { key: 'rounds', label: 'Songs per game' },
@@ -22,24 +22,16 @@ const available = computed(() => {
 
 <template>
   <section class="divided">
-    <h2 class="title">Liner notes</h2>
+    <h2 class="title">Options</h2>
     <div class="settings">
       <label v-for="s in NUMERIC_SETTINGS" :key="s.key" class="cell">
         <span class="label">{{ s.label }}</span>
-        <input
-          type="number"
-          :min="SETTING_LIMITS[s.key][0]"
-          :max="SETTING_LIMITS[s.key][1]"
-          :value="settings[s.key]"
-          @change="host.updateSettings({ [s.key]: Number(($event.target as HTMLInputElement).value) })"
-        />
+        <input type="number" :min="SETTING_LIMITS[s.key][0]" :max="SETTING_LIMITS[s.key][1]" :value="settings[s.key]"
+          @change="host.updateSettings({ [s.key]: Number(($event.target as HTMLInputElement).value) })" />
       </label>
       <label class="cell check">
-        <input
-          type="checkbox"
-          :checked="settings.onePerTitle"
-          @change="host.updateSettings({ onePerTitle: ($event.target as HTMLInputElement).checked })"
-        />
+        <input type="checkbox" :checked="settings.onePerTitle"
+          @change="host.updateSettings({ onePerTitle: ($event.target as HTMLInputElement).checked })" />
         <span>One song per title</span>
       </label>
     </div>
@@ -55,6 +47,7 @@ const available = computed(() => {
   grid-template-columns: repeat(auto-fill, minmax(min(170px, 45%), 1fr));
   gap: 12px;
 }
+
 .cell {
   display: flex;
   flex-direction: column;
@@ -64,13 +57,16 @@ const available = computed(() => {
   background: white;
   border: var(--outline);
 }
+
 .cell:focus-within {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
+
 .label {
   letter-spacing: 0.04em;
 }
+
 input[type='number'] {
   width: 100%;
   padding: 0;
@@ -81,6 +77,7 @@ input[type='number'] {
   border: 0;
   outline: 0;
 }
+
 .check {
   flex-direction: row;
   align-items: center;
@@ -89,6 +86,7 @@ input[type='number'] {
   font-weight: 700;
   cursor: pointer;
 }
+
 .check input {
   width: 20px;
   height: 20px;
@@ -96,6 +94,7 @@ input[type='number'] {
   accent-color: var(--navy);
   outline: 0;
 }
+
 .note {
   font-size: 0.9rem;
 }

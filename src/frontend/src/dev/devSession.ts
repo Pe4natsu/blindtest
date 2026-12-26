@@ -1,14 +1,18 @@
 import { reactive, ref, shallowRef } from 'vue'
 import { HostGame } from '../lib/game'
 import type { ClientSession, HostSession, Session, SessionView } from '../lib/session'
+import type { SoloSession } from '../lib/soloSession'
 import type { Song } from '../lib/songs'
 
 export const STAGES = ['Not played yet', 'Guessing', 'Wrong answer', 'Found', "Time's up", 'Revealed'] as const
 export type Stage = (typeof STAGES)[number]
 
+export const ROLES = ['host', 'player', 'solo'] as const
+export type Role = (typeof ROLES)[number]
+
 export interface DevOptions {
   phase: 'lobby' | 'game' | 'results'
-  role: 'host' | 'player'
+  role: Role
   stage: Stage
   playerCount: number
 }
@@ -52,16 +56,17 @@ const silence = silentSong()
 /** A session that looks real but has no network: the actual game rules, with players who are not there. */
 export function createDevSession({ phase, role, stage, playerCount }: DevOptions): Session {
   let now = 0 // The clock only moves when told to, so the timer stays still while you work.
-  const ids = NAMES.slice(0, playerCount).map((_, i) => `player-${i}`)
+  const isSolo = role === 'solo'
+  const ids = NAMES.slice(0, isSolo ? 1 : playerCount).map((_, i) => `player-${i}`)
   const game = new HostGame(ids[0], NAMES[0], () => now)
   ids.slice(1).forEach((id, i) => game.join(id, NAMES[i + 1]))
-  const myId = role === 'host' ? ids[0] : ids[1]
+  const myId = role === 'player' ? ids[1] : ids[0]
 
   const songs = shallowRef<Song[]>([])
   const songSource = shallowRef('')
   const password = ref('')
   const view = reactive<SessionView>({
-    roomCode: 'K7M2Q',
+    roomCode: isSolo ? '' : 'K7M2Q',
     myId,
     status: 'open',
     error: null,
@@ -80,6 +85,7 @@ export function createDevSession({ phase, role, stage, playerCount }: DevOptions
     const result = game.submit(myId, text)
     if (result === 'ignored') return
     view.feedback = { correct: result === 'correct', seq: (view.feedback?.seq ?? 0) + 1 }
+    if (isSolo && result === 'correct') game.reveal()
     sync()
   }
   const setSongs = (list: Song[], source: string) => {
@@ -110,7 +116,7 @@ export function createDevSession({ phase, role, stage, playerCount }: DevOptions
   }
 
   function setStage(): void {
-    if (stage === 'Not played yet') return
+    if (stage === 'Not played yet' && !isSolo) return // solo songs start by themselves
     game.play()
     now += 4200
     ids.filter((id) => id !== myId).forEach((id, i) => i < 2 && game.submit(id, i === 0 ? answer() : 'no idea'))
@@ -118,7 +124,7 @@ export function createDevSession({ phase, role, stage, playerCount }: DevOptions
     if (stage === 'Wrong answer') game.submit(myId, 'no idea')
     if (stage === 'Found' || stage === 'Revealed') game.submit(myId, answer())
     if (stage === "Time's up") now += 60000
-    if (stage === 'Revealed') game.reveal()
+    if (stage === 'Revealed' || (isSolo && (stage === 'Found' || stage === "Time's up"))) game.reveal()
   }
 
   function act<A extends unknown[]>(action: (...args: A) => unknown): (...args: A) => void {
@@ -129,27 +135,34 @@ export function createDevSession({ phase, role, stage, playerCount }: DevOptions
   }
 
   const player: Pick<ClientSession, keyof ClientSession> = { role: 'player', view, submit, leave: () => {} }
-  const host: Pick<HostSession, keyof HostSession> = {
-    role: 'host',
+  const solo: Pick<SoloSession, keyof SoloSession> = {
+    role: 'solo',
     view,
     game,
     songs,
     songSource,
-    password,
-    connectedPlayers: 0,
     submit,
     leave: () => {},
-    suspend: () => {},
     sync,
     setSongs,
-    setPassword: act((value: string) => (password.value = value.trim())),
     updateSettings: act((patch) => game.updateSettings(patch)),
-    start: act(() => game.start()),
+    start: act(() => game.start() && isSolo && game.play()),
     play: act(() => game.play()),
     reveal: act(() => game.reveal()),
-    next: act(() => game.next()),
+    next: act(() => {
+      game.next()
+      if (isSolo) game.play()
+    }),
     endGame: act(() => game.end()),
     backToLobby: act(() => game.backToLobby()),
   }
-  return (role === 'host' ? host : player) as Session
+  const host: Pick<HostSession, keyof HostSession> = {
+    ...solo,
+    role: 'host',
+    password,
+    connectedPlayers: 0,
+    suspend: () => {},
+    setPassword: act((value: string) => (password.value = value.trim())),
+  }
+  return { solo, host, player }[role] as Session
 }

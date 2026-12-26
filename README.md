@@ -1,6 +1,6 @@
 # Blind Test mini-app
 
-A multiplayer blind test that runs entirely in the browser: a static [Vue](https://vuejs.org/) site that can be hosted for free on GitHub Pages.
+A blind test to play alone or with friends, that runs entirely in the browser: a static [Vue](https://vuejs.org/) site that can be hosted for free on GitHub Pages.
 
 - The **host** creates a room. Their browser runs the game (players, scores, answer checking).
 - **Players** join from any device with the room code or invite link. Browsers talk to each other peer-to-peer over WebRTC ([PeerJS](https://peerjs.com/)).
@@ -10,7 +10,11 @@ A multiplayer blind test that runs entirely in the browser: a static [Vue](https
 
 ## How a game works
 
-1. Pick a username and **Create a room**. Share the room code or the invite link, which is simply the site address followed by the code, e.g. `https://<user>.github.io/blindtest/K7M2Q`. The host's address bar shows it too.
+The home page is a short menu: **Solo mode**, **Multiplayer** (host or join a game) and **Song editor**.
+
+### Multiplayer
+
+1. Choose **Multiplayer**, then **Host a game**. Pick a username and **Create a room**. Share the room code or the invite link, which is simply the site address followed by the code, e.g. `https://<user>.github.io/blindtest/K7M2Q`. The host's address bar shows it too.
    For a private game, give the room a **password** when creating it, or set one in the lobby. Players then need it to join, and a change applies to the next people who join. The password stays in the host's browser: it is never sent to players.
 2. In the lobby, load a song list and adjust the settings (number of songs, snippet length, time to guess, typos allowed…), then **Start the game**.
 3. For each song the host clicks **Play**: every device plays a snippet and the guessing timer starts. Players type the title. Case, accents and punctuation don't matter, and a few typos are tolerated on long titles. Everyone can see who has found it.
@@ -18,6 +22,10 @@ A multiplayer blind test that runs entirely in the browser: a static [Vue](https
 5. At the end, the ranking is shown and the host can start a new game. The host can also click **End game** at any time: the ranking then counts only the songs played so far.
 
 Keep the host's tab open: closing it ends the room. Everyone, host included, can refresh the page and go straight back into the game: scores and the timer are kept. Players who lose their connection reconnect by themselves.
+
+### Solo mode
+
+Choose the songs and options, then **Start the game**. Songs start by themselves, and the answer shows up once you find it, give up or run out of time. The game runs entirely in your browser, without the PeerJS server, and survives a page refresh.
 
 ## Song lists
 
@@ -55,7 +63,7 @@ The last list used is remembered by the host's browser.
 
 ### Editing a list in the app
 
-**Edit the song list** on the home page, or **Edit the list** in the lobby (the room and its players stay), opens the current list. Each song has its link, its accepted answers (one per line, the first one is displayed at the reveal) and an optional start time.
+**Song editor** on the home page, or **Edit the list** when preparing a game (a room and its players stay), opens the current list. Each song has its link, its accepted answers (one per line, the first one is displayed at the reveal) and an optional start time.
 
 - **Save as .json** downloads the list and uses it for your games. To deploy it with the site, put the file in `src/frontend/public/songs.json`.
 - **Use this list** uses it without downloading it.
@@ -92,7 +100,7 @@ To try multiplayer locally, open the dev server in two browser windows (one host
 
 ### Working on a screen
 
-While `npm run dev` runs, <http://localhost:5173/dev> shows every screen (home, song list, lobby, game, results, errors) with made-up players and songs: no room, no network, and a timer that stands still. The bar at the top chooses the screen, host or player, the moment of the game and the number of players. The page updates as you save a file.
+While `npm run dev` runs, <http://localhost:5173/dev> shows every screen (home, song list, lobby, game, results, errors) with made-up players and songs: no room, no network, and a timer that stands still. The bar at the top chooses the screen, host, player or solo, the moment of the game and the number of players. The page updates as you save a file.
 
 **Alt+click** anything to open the component it comes from in your code editor. These previews (`src/dev/`) are not part of the built site.
 
@@ -101,6 +109,8 @@ While `npm run dev` runs, <http://localhost:5173/dev> shows every screen (home, 
 ```text
 src/frontend/          Vue 3 + Vite + TypeScript app
   src/lib/game.ts        game rules (runs in the host's browser)
+  src/lib/localSession.ts  a game run by this browser, shared by solo mode and the host
+  src/lib/soloSession.ts   solo mode
   src/lib/session.ts     PeerJS networking for the host and the players
   src/lib/match.ts       answer matching (normalization + Levenshtein distance)
   src/lib/songs.ts       song-list parsing and selection
@@ -152,6 +162,7 @@ Songs are YouTube or direct links streamed by each device <br>
 Song-list tools managed with uv (`validate`, `from-folders`) <br>
 Fairer answer checking: accents and punctuation ignored, short titles must be exact <br>
 New look inspired by CD packaging <br>
+Solo mode <br>
 Song-list editor in the app, saved as a .json file <br>
 Game settings in the lobby, ranking at the end, players can rejoin <br>
 

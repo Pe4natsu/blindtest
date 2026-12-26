@@ -1,22 +1,21 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import ErrorBanner from './components/molecules/ErrorBanner.vue'
 import PaperCard from './components/molecules/PaperCard.vue'
 import AppHeader from './components/organisms/AppHeader.vue'
-import GameView from './components/pages/GameView.vue'
 import HomeView from './components/pages/HomeView.vue'
-import LobbyView from './components/pages/LobbyView.vue'
-import ResultsView from './components/pages/ResultsView.vue'
+import SessionView from './components/pages/SessionView.vue'
 import SongEditorView from './components/pages/SongEditorView.vue'
 import { roomFromPath, showRoomInAddressBar } from './lib/route'
-import { clearSavedSession, loadLastJoin, saveLastJoin, takeSavedHost } from './lib/savedSession'
+import { clearSavedSession, loadLastJoin, loadSolo, saveLastJoin, takeSavedHost } from './lib/savedSession'
 import { ClientSession, HostSession, type Session } from './lib/session'
+import { SoloSession } from './lib/soloSession'
 import { loadBundledSongList, restoreSongList, saveSongList, type StoredSongList } from './lib/songStore'
 
 /** Room code from an invite link such as <site>/K7M2Q, used to pre-fill the join form. */
 const initialCode = ref(roomFromPath(location.pathname, location.search))
 const session = shallowRef<Session | null>(null)
-/** The song list open in the editor, which then covers the home page or the host's lobby. */
+/** The song list open in the editor, which then covers the home page, the solo setup or the host's lobby. */
 const editedList = shallowRef<StoredSongList | null>(null)
 
 // Keep the room in the address bar while in a room, so it can be copied as an invite link.
@@ -25,23 +24,32 @@ watch(
   (code) => showRoomInAddressBar(code || null),
 )
 
-async function hostGame(name: string, password: string): Promise<void> {
-  clearSavedSession()
-  const host = new HostSession(name, password)
-  session.value = host
+async function run(local: SoloSession | HostSession): Promise<void> {
+  session.value = local
   const list = restoreSongList() ?? (await loadBundledSongList())
-  if (list && session.value === host) host.setSongs(list.songs, list.source)
+  if (list && session.value === local) local.setSongs(list.songs, list.source)
+}
+
+function hostGame(name: string, password: string): void {
+  clearSavedSession()
+  void run(new HostSession(name, password))
+}
+
+function playSolo(): void {
+  clearSavedSession()
+  void run(new SoloSession())
 }
 
 async function editSongs(): Promise<void> {
   const s = session.value
-  if (s?.role === 'host') editedList.value = { songs: s.songs.value, source: s.songSource.value }
+  if (s && s.role !== 'player') editedList.value = { songs: s.songs.value, source: s.songSource.value }
   else editedList.value = restoreSongList() ?? (await loadBundledSongList()) ?? { songs: [], source: '' }
 }
 
 function applySongs(list: StoredSongList): void {
   saveSongList(list)
-  if (session.value?.role === 'host') session.value.setSongs(list.songs, list.source)
+  const s = session.value
+  if (s && s.role !== 'player') s.setSongs(list.songs, list.source)
 }
 
 function joinGame(code: string, name: string, password: string, ticket = ''): void {
@@ -63,7 +71,15 @@ if (savedHost) {
   session.value = new HostSession(me?.name ?? '', savedHost.password, savedHost)
 } else if (initialCode.value && loadLastJoin()?.code === initialCode.value) {
   rejoin()
+} else if (!initialCode.value) {
+  const savedSolo = loadSolo()
+  if (savedSolo) session.value = new SoloSession(savedSolo)
 }
+
+const leaveLabel = computed(() => {
+  if (!session.value || editedList.value) return undefined
+  return session.value.role === 'solo' ? 'Back to menu' : 'Leave room'
+})
 
 function isHostingOthers(): boolean {
   const s = session.value
@@ -72,6 +88,8 @@ function isHostingOthers(): boolean {
 
 function leave(): void {
   if (isHostingOthers() && !confirm('Leaving closes the room for every player. Leave anyway?')) return
+  const phase = session.value?.role === 'solo' && session.value.view.state?.phase
+  if ((phase === 'round' || phase === 'revealed') && !confirm('Quit this game? Your score will be lost.')) return
   session.value?.leave()
   session.value = null
   initialCode.value = ''
@@ -105,13 +123,14 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <AppHeader :can-leave="session !== null && !editedList" @leave="leave" />
+  <AppHeader :leave-label="leaveLabel" @leave="leave" />
   <p v-if="session?.view.status === 'reconnecting'" class="notice" role="status">Connection lost. Reconnecting…</p>
   <main>
     <SongEditorView v-if="editedList" :list="editedList" @apply="applySongs" @close="editedList = null" />
     <HomeView
       v-else-if="!session"
       :initial-code="initialCode"
+      @solo="playSolo"
       @host="hostGame"
       @join="joinGame"
       @edit-songs="editSongs"
@@ -127,9 +146,7 @@ onBeforeUnmount(() => {
     <PaperCard v-else-if="!session.view.state" class="connecting">
       <h1 class="title" role="status">Connecting to room {{ session.view.roomCode }}…</h1>
     </PaperCard>
-    <LobbyView v-else-if="session.view.state.phase === 'lobby'" :session="session" @edit-songs="editSongs" />
-    <ResultsView v-else-if="session.view.state.phase === 'ended'" :session="session" />
-    <GameView v-else :session="session" />
+    <SessionView v-else :session="session" @edit-songs="editSongs" />
   </main>
 </template>
 

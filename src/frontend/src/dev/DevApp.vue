@@ -2,13 +2,11 @@
 import { computed, reactive, shallowRef, watch } from 'vue'
 import ErrorBanner from '../components/molecules/ErrorBanner.vue'
 import AppHeader from '../components/organisms/AppHeader.vue'
-import GameView from '../components/pages/GameView.vue'
 import HomeView from '../components/pages/HomeView.vue'
-import LobbyView from '../components/pages/LobbyView.vue'
-import ResultsView from '../components/pages/ResultsView.vue'
+import SessionView from '../components/pages/SessionView.vue'
 import SongEditorView from '../components/pages/SongEditorView.vue'
 import type { Session } from '../lib/session'
-import { createDevSession, DEV_SONGS, MAX_DEV_PLAYERS, STAGES, type Stage } from './devSession'
+import { createDevSession, DEV_SONGS, MAX_DEV_PLAYERS, ROLES, STAGES, type Role, type Stage } from './devSession'
 import { openInEditor, useAltClickToOpen } from './openSource'
 
 const SCREENS = {
@@ -27,7 +25,7 @@ const path = location.pathname.slice(root.length + 1)
 const query = new URLSearchParams(location.search)
 const options = reactive({
   screen: (path in SCREENS ? path : 'home') as Screen,
-  role: (query.get('role') === 'player' ? 'player' : 'host') as 'host' | 'player',
+  role: ROLES.find((r) => r === query.get('role')) ?? ('host' as Role),
   stage: STAGES.find((s) => s === query.get('stage')) ?? ('Guessing' as Stage),
   players: Number(query.get('players')) || 5,
   /** Counts clicks on the screen buttons: each one starts the screen afresh. */
@@ -54,6 +52,11 @@ const current = computed<Screen>(() => {
   if (phase === 'lobby') return 'lobby'
   return phase === 'ended' ? 'results' : 'game'
 })
+const file = computed(() => {
+  if (options.role === 'solo' && current.value === 'lobby') return 'components/pages/SoloSetupView.vue'
+  if (options.role === 'solo' && current.value === 'results') return 'components/pages/SoloResultsView.vue'
+  return SCREENS[current.value].file
+})
 const viewKey = computed(() => Object.values(options).join())
 
 function show(screen: Screen): void {
@@ -76,17 +79,19 @@ useAltClickToOpen()
       {{ screen.label }}
     </button>
     <template v-if="session">
-      <label>As <select v-model="options.role"><option>host</option><option>player</option></select></label>
+      <label>As <select v-model="options.role"><option v-for="r in ROLES" :key="r">{{ r }}</option></select></label>
       <label v-if="options.screen === 'game'">
         Moment <select v-model="options.stage"><option v-for="s in STAGES" :key="s">{{ s }}</option></select>
       </label>
-      <label>Players <input v-model.lazy.number="options.players" type="number" min="2" :max="MAX_DEV_PLAYERS" /></label>
+      <label v-if="options.role !== 'solo'">
+        Players <input v-model.lazy.number="options.players" type="number" min="2" :max="MAX_DEV_PLAYERS" />
+      </label>
     </template>
-    <button type="button" class="open" @click="openInEditor(`src/${SCREENS[current].file}`)">Open this file</button>
+    <button type="button" class="open" @click="openInEditor(`src/${file}`)">Open this file</button>
     <span>Alt+click anything to open its file</span>
   </nav>
 
-  <AppHeader :can-leave="session !== null" />
+  <AppHeader :leave-label="session ? (options.role === 'solo' ? 'Back to menu' : 'Leave room') : undefined" />
   <main :key="viewKey">
     <HomeView v-if="current === 'home'" initial-code="" @edit-songs="show('songs')" />
     <SongEditorView
@@ -98,11 +103,7 @@ useAltClickToOpen()
       <ErrorBanner message="Connection to the host lost." :needs-password="false" can-retry />
       <ErrorBanner message="Wrong password." needs-password can-retry />
     </div>
-    <template v-else-if="session">
-      <LobbyView v-if="current === 'lobby'" :session="session" @edit-songs="show('songs')" />
-      <GameView v-else-if="current === 'game'" :session="session" />
-      <ResultsView v-else :session="session" />
-    </template>
+    <SessionView v-else-if="session" :session="session" @edit-songs="show('songs')" />
   </main>
 </template>
 

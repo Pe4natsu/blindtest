@@ -1,88 +1,57 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { MAX_NAME_LENGTH, MAX_PASSWORD_LENGTH } from '../../lib/protocol'
-import { normalizeRoomCode } from '../../lib/session'
+import { nextTick, ref, useTemplateRef, watch } from 'vue'
 import BaseButton from '../atoms/BaseButton.vue'
-import PaperCard from '../molecules/PaperCard.vue'
-import TextField from '../molecules/TextField.vue'
+import HostForm from '../molecules/HostForm.vue'
+import JoinForm from '../molecules/JoinForm.vue'
+import MenuButton from '../molecules/MenuButton.vue'
 import HomeCover from '../organisms/HomeCover.vue'
+
+type Step = 'menu' | 'multiplayer' | 'host' | 'join'
 
 const props = defineProps<{ initialCode: string }>()
 const emit = defineEmits<{
+  solo: []
   host: [name: string, password: string]
   join: [code: string, name: string, password: string]
   editSongs: []
 }>()
 
+// An invite link goes straight to the join form.
+const step = ref<Step>(props.initialCode ? 'join' : 'menu')
 const name = ref(localStorage.getItem('blindtest.name') ?? '')
-const code = ref(normalizeRoomCode(props.initialCode))
-const joinPassword = ref('')
-const hostPassword = ref('')
-const hasName = computed(() => name.value.trim().length > 0)
+const panel = useTemplateRef<HTMLElement>('panel')
 
 watch(name, (value) => localStorage.setItem('blindtest.name', value))
-watch(code, (value) => (code.value = normalizeRoomCode(value)))
-
-function handleJoin(): void {
-  if (hasName.value && code.value) emit('join', code.value, name.value.trim(), joinPassword.value)
-}
-
-function handleHost(): void {
-  if (hasName.value) emit('host', name.value.trim(), hostPassword.value)
-}
+// The button that was just used is gone: move on to the first field or button of the new step.
+watch(step, async () => {
+  await nextTick()
+  panel.value?.querySelector<HTMLElement>('input, button')?.focus()
+})
 </script>
 
 <template>
   <div class="home">
-    <HomeCover />
-    <div class="forms">
-      <PaperCard>
-        <TextField
-          v-model="name"
-          label="Your name"
-          placeholder="Pick a name first"
-          :maxlength="MAX_NAME_LENGTH"
-          autocomplete="nickname"
-          autofocus
-        />
-      </PaperCard>
-
-      <PaperCard>
-        <h2 class="title">Join a room</h2>
-        <form @submit.prevent="handleJoin">
-          <div class="fields">
-            <TextField v-model="code" class="code" label="Room code" placeholder="K7Q2M" maxlength="8" autocomplete="off" />
-            <TextField
-              v-model="joinPassword"
-              label="Password (if any)"
-              type="password"
-              :maxlength="MAX_PASSWORD_LENGTH"
-              autocomplete="off"
-            />
-          </div>
-          <BaseButton type="submit" tone="pink" size="large" :disabled="!hasName || !code">Join</BaseButton>
-        </form>
-      </PaperCard>
-
-      <PaperCard tone="navy">
-        <h2 class="title">Host a game</h2>
-        <p>Your browser runs the game. Keep this tab open while playing.</p>
-        <form @submit.prevent="handleHost">
-          <TextField
-            v-model="hostPassword"
-            label="Room password (optional)"
-            :maxlength="MAX_PASSWORD_LENGTH"
-            autocomplete="off"
-          />
-          <BaseButton type="submit" size="large" :disabled="!hasName">Create a room</BaseButton>
-        </form>
-      </PaperCard>
-
-      <PaperCard>
-        <h2 class="title">Prepare your songs</h2>
-        <p class="hint">Add songs, fix links and accepted answers, then save the list as a .json file.</p>
-        <div class="row"><BaseButton @click="emit('editSongs')">Edit the song list</BaseButton></div>
-      </PaperCard>
+    <HomeCover class="art" />
+    <div ref="panel" class="panel">
+      <template v-if="step === 'menu'">
+        <MenuButton icon="solo" title="Solo mode" hint="Play on your own" tone="pink" @click="emit('solo')" />
+        <MenuButton icon="group" title="Multiplayer" hint="Play with friends" tone="navy" @click="step = 'multiplayer'" />
+        <MenuButton icon="edit" title="Song editor" hint="Choose songs and answers" tone="paper" @click="emit('editSongs')" />
+      </template>
+      <template v-else-if="step === 'multiplayer'">
+        <MenuButton icon="note" title="Host a game" hint="Create a room and invite friends" tone="navy" @click="step = 'host'" />
+        <MenuButton icon="next" title="Join a game" hint="Enter a friend's room code" tone="pink" @click="step = 'join'" />
+      </template>
+      <HostForm v-else-if="step === 'host'" v-model:name="name" @submit="(password) => emit('host', name.trim(), password)" />
+      <JoinForm
+        v-else
+        v-model:name="name"
+        :initial-code="initialCode"
+        @submit="(code, password) => emit('join', code, name.trim(), password)"
+      />
+      <BaseButton v-if="step !== 'menu'" class="back" @click="step = step === 'multiplayer' ? 'menu' : 'multiplayer'">
+        <span aria-hidden="true">←</span> Back
+      </BaseButton>
     </div>
   </div>
 </template>
@@ -90,35 +59,40 @@ function handleHost(): void {
 <style scoped>
 .home {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(400px, 100%), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
   gap: 32px;
 }
-.forms,
-form {
+.panel {
   display: flex;
   flex-direction: column;
   gap: 22px;
   min-width: 0;
 }
-form {
-  gap: 14px;
+.back {
+  align-self: flex-start;
 }
-.fields {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
-  gap: 12px;
+
+@media (max-width: 640px), (max-height: 600px) {
+  .home {
+    gap: 20px;
+  }
+  .panel {
+    gap: 14px;
+  }
 }
-:deep(.code) {
-  font-family: var(--font-mono);
-  font-size: 1.3rem;
-  letter-spacing: 0.25em;
-  text-transform: uppercase;
+/* The cover goes above the menu, or away when the menu would not fit below it. */
+@media (max-width: 640px) {
+  .home {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
-p {
-  color: var(--blush);
-}
-.hint {
-  color: var(--ink);
+@media (max-width: 640px) and (max-height: 540px) {
+  .art {
+    display: none;
+  }
+  .panel {
+    gap: 8px;
+  }
 }
 </style>

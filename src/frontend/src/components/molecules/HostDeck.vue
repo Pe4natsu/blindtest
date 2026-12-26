@@ -1,10 +1,14 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import type { PublicState } from '../../lib/protocol'
-import type { HostSession } from '../../lib/session'
+import type { LocalSession } from '../../lib/localSession'
 import AppIcon from '../atoms/AppIcon.vue'
 import BaseButton from '../atoms/BaseButton.vue'
 
-const props = defineProps<{ host: HostSession; state: PublicState }>()
+const props = defineProps<{ host: LocalSession; state: PublicState }>()
+
+// The blue button is the one to click next.
+const isRevealed = computed(() => props.state.phase === 'revealed')
 
 function handleEnd(): void {
   if (confirm('End the game now? The songs left will not be played.')) props.host.endGame()
@@ -15,7 +19,7 @@ function handleEnd(): void {
   <div class="divided">
     <span class="label">Host deck</span>
     <div class="row keys">
-      <BaseButton tone="navy" :disabled="state.phase !== 'round' || state.playback !== null" @click="host.play()">
+      <BaseButton :tone="isRevealed ? 'paper' : 'navy'" :disabled="state.phase !== 'round' || state.playback !== null" @click="host.play()">
         <AppIcon name="play" />Play
       </BaseButton>
       <BaseButton :disabled="state.phase !== 'round' || state.playback === null" @click="host.play()">
@@ -24,7 +28,7 @@ function handleEnd(): void {
       <BaseButton :disabled="state.phase !== 'round'" @click="host.reveal()">
         <AppIcon name="reveal" />Reveal
       </BaseButton>
-      <BaseButton :disabled="state.phase !== 'revealed'" @click="host.next()">
+      <BaseButton :tone="isRevealed ? 'navy' : 'paper'" :disabled="!isRevealed" @click="host.next()">
         <AppIcon name="next" />{{ state.round >= state.totalRounds ? 'Show results' : 'Next' }}
       </BaseButton>
       <BaseButton class="end" tone="red" @click="handleEnd"><AppIcon name="eject" />End game</BaseButton>

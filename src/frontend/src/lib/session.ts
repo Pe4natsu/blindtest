@@ -1,6 +1,6 @@
 import { Peer, type DataConnection } from 'peerjs'
-import { reactive, ref, shallowRef } from 'vue'
-import { HostGame } from './game'
+import { reactive, ref } from 'vue'
+import { LocalSession, type BaseSession, type SessionView } from './localSession'
 import {
   cleanPassword,
   parseClientMessage,
@@ -8,10 +8,11 @@ import {
   type ClientMessage,
   type HostMessage,
   type PublicState,
-  type Settings,
 } from './protocol'
 import { releaseHost, saveHost, saveLastJoin, type LastJoin, type SavedHost } from './savedSession'
-import type { Song } from './songs'
+import type { SoloSession } from './soloSession'
+
+export type { SessionView } from './localSession'
 
 /** Prefix that keeps our room ids apart from other apps on the public PeerJS server. */
 const PEER_ID_PREFIX = 'blindtest-v1-'
@@ -36,20 +37,6 @@ const RECONNECT_DELAY_MS = 500
 /** The public PeerJS server refuses browsers that connect too often: wait longer after each failure. */
 const SERVER_RETRY_MIN_MS = 2000
 const SERVER_RETRY_MAX_MS = 60000
-
-export interface SessionView {
-  roomCode: string
-  myId: string
-  status: 'connecting' | 'open' | 'reconnecting' | 'closed'
-  error: string | null
-  /** Set when the host refused the password, so the UI can ask for it again. */
-  errorCode: 'password' | null
-  state: PublicState | null
-  /** Local clock time when `state` arrived, to run the countdown between updates. */
-  stateReceivedAt: number
-  /** Result of my last answer; `seq` changes on every result. */
-  feedback: { correct: boolean; seq: number } | null
-}
 
 export function normalizeRoomCode(code: string): string {
   return code.toUpperCase().replace(/[^A-Z0-9]/g, '')
@@ -96,20 +83,9 @@ function describePeerError(type: string, fallback: string): string {
   }
 }
 
-interface BaseSession {
-  readonly role: 'host' | 'player'
-  readonly view: SessionView
-  submit(text: string): void
-  leave(): void
-}
-
 /** Runs the game in this browser and relays it to the players. */
-export class HostSession implements BaseSession {
+export class HostSession extends LocalSession {
   readonly role = 'host' as const
-  readonly view: SessionView
-  readonly game: HostGame
-  readonly songs = shallowRef<Song[]>([])
-  readonly songSource = shallowRef('')
   /** Players must give this to join; '' means anyone with the room code can join. */
   readonly password = ref('')
   private peer: Peer | null = null
@@ -118,35 +94,22 @@ export class HostSession implements BaseSession {
   private readonly token: string
   /** Proof that a player was already let in, by client id. */
   private readonly tickets: Map<string, string>
-  private feedbackSeq = 0
-  private closed = false
-  private timer: ReturnType<typeof setTimeout> | undefined
   private readonly heartbeat = setInterval(() => this.checkConnections(), PING_INTERVAL_MS)
 
   /** With `saved`, takes up the room this tab was hosting before a refresh. */
   constructor(name: string, password = '', saved?: SavedHost) {
-    const id = clientId()
-    this.game = new HostGame(id, name)
+    super(clientId(), name, saved)
     this.password.value = cleanPassword(password)
     this.token = saved?.token ?? randomId()
     this.tickets = new Map(saved?.tickets)
-    if (saved) {
-      this.game.restore(saved.game)
-      this.songs.value = saved.game.songs
-      this.songSource.value = saved.songSource
-    }
-    this.view = reactive<SessionView>({
-      roomCode: saved?.code ?? '',
-      myId: id,
-      status: 'connecting',
-      error: null,
-      errorCode: null,
-      state: null,
-      stateReceivedAt: 0,
-      feedback: null,
-    })
+    this.view.roomCode = saved?.code ?? ''
+    this.view.status = 'connecting'
     this.sync()
     this.open(saved ? REOPEN_ATTEMPTS : 3)
+  }
+
+  protected get isLocked(): boolean {
+    return this.password.value !== ''
   }
 
   private open(attemptsLeft: number): void {
@@ -272,20 +235,11 @@ export class HostSession implements BaseSession {
     if (conn.open) conn.send(msg)
   }
 
-  /** Publishes the game state to this browser and every joined player. */
-  sync(): void {
-    const state: PublicState = { ...this.game.publicState(), locked: this.password.value !== '' }
-    this.view.state = state
-    this.view.stateReceivedAt = Date.now()
+  protected publish(state: PublicState): void {
     for (const [conn, id] of this.players) if (id) this.send(conn, { t: 'state', state })
-    // Re-sync when the timer ends so everyone's countdown snaps to zero together.
-    clearTimeout(this.timer)
-    const left = state.guessRemainingMs
-    if (left !== null && left > 0) this.timer = setTimeout(() => this.sync(), left + 50)
-    this.save()
   }
 
-  private save(): void {
+  protected save(): void {
     if (!this.view.roomCode || this.closed) return
     saveHost({
       code: this.view.roomCode,
@@ -297,60 +251,12 @@ export class HostSession implements BaseSession {
     })
   }
 
-  submit(text: string): void {
-    const result = this.game.submit(this.view.myId, text)
-    if (result === 'ignored') return
-    this.view.feedback = { correct: result === 'correct', seq: ++this.feedbackSeq }
-    this.sync()
-  }
-
-  setSongs(songs: Song[], source: string): void {
-    this.songs.value = songs
-    this.songSource.value = source
-    this.game.setSongs(songs)
-    this.sync()
-  }
-
   /** Applies to the next people who join; players already in the room stay. */
   setPassword(password: string): void {
     this.password.value = cleanPassword(password)
     // People who already left need the new password to come back.
     const present = new Set(this.players.values())
     for (const id of this.tickets.keys()) if (!present.has(id)) this.tickets.delete(id)
-    this.sync()
-  }
-
-  updateSettings(patch: Partial<Settings>): void {
-    this.game.updateSettings(patch)
-    this.sync()
-  }
-
-  start(): void {
-    if (this.game.start()) this.sync()
-  }
-
-  play(): void {
-    this.game.play()
-    this.sync()
-  }
-
-  reveal(): void {
-    this.game.reveal()
-    this.sync()
-  }
-
-  next(): void {
-    this.game.next()
-    this.sync()
-  }
-
-  endGame(): void {
-    this.game.end()
-    this.sync()
-  }
-
-  backToLobby(): void {
-    this.game.backToLobby()
     this.sync()
   }
 
@@ -373,11 +279,9 @@ export class HostSession implements BaseSession {
     releaseHost()
   }
 
-  private stop(): void {
-    this.closed = true
-    clearTimeout(this.timer)
+  protected stop(): void {
+    super.stop()
     clearInterval(this.heartbeat)
-    this.view.status = 'closed'
   }
 }
 
@@ -518,4 +422,4 @@ export class ClientSession implements BaseSession {
   }
 }
 
-export type Session = HostSession | ClientSession
+export type Session = SoloSession | HostSession | ClientSession
