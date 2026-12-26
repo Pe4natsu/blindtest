@@ -1,14 +1,15 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from 'vue'
+import { computed, ref } from 'vue'
 import type { HostSession } from '../../lib/session'
 import { loadBundledSongList, saveSongList } from '../../lib/songStore'
 import { countTitles, loadSongListFromFile, loadSongListFromUrl, type Song } from '../../lib/songs'
 import BaseButton from '../atoms/BaseButton.vue'
+import JsonFileButton from '../molecules/JsonFileButton.vue'
 import TextField from '../molecules/TextField.vue'
 
 const props = defineProps<{ host: HostSession }>()
+const emit = defineEmits<{ edit: [] }>()
 
-const fileInput = useTemplateRef<HTMLInputElement>('file')
 const songUrl = ref(localStorage.getItem('blindtest.songUrl') ?? '')
 const error = ref<string | null>(null)
 const isLoading = ref(false)
@@ -32,11 +33,8 @@ async function useSongs(load: () => Promise<{ songs: Song[]; source: string } | 
   }
 }
 
-function handleFile(event: Event): void {
-  const input = event.target as HTMLInputElement
-  const file = input.files?.[0]
-  input.value = ''
-  if (file) void useSongs(async () => ({ songs: await loadSongListFromFile(file), source: file.name }))
+function handleFile(file: File): void {
+  void useSongs(async () => ({ songs: await loadSongListFromFile(file), source: file.name }))
 }
 
 function handleUrl(): void {
@@ -58,8 +56,8 @@ function handleUrl(): void {
       <BaseButton tone="navy" size="small" :disabled="isLoading" @click="useSongs(loadBundledSongList)">
         Use bundled list
       </BaseButton>
-      <BaseButton size="small" :disabled="isLoading" @click="fileInput?.click()">Load a JSON file</BaseButton>
-      <input ref="file" type="file" accept=".json,application/json" hidden @change="handleFile" />
+      <JsonFileButton :disabled="isLoading" @pick="handleFile">Load a JSON file</JsonFileButton>
+      <BaseButton size="small" :disabled="isLoading" @click="emit('edit')">Edit the list</BaseButton>
     </div>
     <form class="url" @submit.prevent="handleUrl">
       <TextField v-model="songUrl" label="Or from a link" type="url" placeholder="https://…/songs.json" />

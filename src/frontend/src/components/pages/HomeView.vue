@@ -11,6 +11,7 @@ const props = defineProps<{ initialCode: string }>()
 const emit = defineEmits<{
   host: [name: string, password: string]
   join: [code: string, name: string, password: string]
+  editSongs: []
 }>()
 
 const name = ref(localStorage.getItem('blindtest.name') ?? '')
@@ -76,6 +77,12 @@ function handleHost(): void {
           <BaseButton type="submit" size="large" :disabled="!hasName">Create a room</BaseButton>
         </form>
       </PaperCard>
+
+      <PaperCard>
+        <h2 class="title">Prepare your songs</h2>
+        <p class="hint">Add songs, fix links and accepted answers, then save the list as a .json file.</p>
+        <div class="row"><BaseButton @click="emit('editSongs')">Edit the song list</BaseButton></div>
+      </PaperCard>
     </div>
   </div>
 </template>
@@ -110,5 +117,8 @@ form {
 }
 p {
   color: var(--blush);
+}
+.hint {
+  color: var(--ink);
 }
 </style>

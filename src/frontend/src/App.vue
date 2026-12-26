@@ -7,14 +7,17 @@ import GameView from './components/pages/GameView.vue'
 import HomeView from './components/pages/HomeView.vue'
 import LobbyView from './components/pages/LobbyView.vue'
 import ResultsView from './components/pages/ResultsView.vue'
+import SongEditorView from './components/pages/SongEditorView.vue'
 import { roomFromPath, showRoomInAddressBar } from './lib/route'
 import { clearSavedSession, loadLastJoin, saveLastJoin, takeSavedHost } from './lib/savedSession'
 import { ClientSession, HostSession, type Session } from './lib/session'
-import { loadBundledSongList, restoreSongList } from './lib/songStore'
+import { loadBundledSongList, restoreSongList, saveSongList, type StoredSongList } from './lib/songStore'
 
 /** Room code from an invite link such as <site>/K7M2Q, used to pre-fill the join form. */
 const initialCode = ref(roomFromPath(location.pathname, location.search))
 const session = shallowRef<Session | null>(null)
+/** The song list open in the editor, which then covers the home page or the host's lobby. */
+const editedList = shallowRef<StoredSongList | null>(null)
 
 // Keep the room in the address bar while in a room, so it can be copied as an invite link.
 watch(
@@ -28,6 +31,17 @@ async function hostGame(name: string, password: string): Promise<void> {
   session.value = host
   const list = restoreSongList() ?? (await loadBundledSongList())
   if (list && session.value === host) host.setSongs(list.songs, list.source)
+}
+
+async function editSongs(): Promise<void> {
+  const s = session.value
+  if (s?.role === 'host') editedList.value = { songs: s.songs.value, source: s.songSource.value }
+  else editedList.value = restoreSongList() ?? (await loadBundledSongList()) ?? { songs: [], source: '' }
+}
+
+function applySongs(list: StoredSongList): void {
+  saveSongList(list)
+  if (session.value?.role === 'host') session.value.setSongs(list.songs, list.source)
 }
 
 function joinGame(code: string, name: string, password: string, ticket = ''): void {
@@ -93,12 +107,19 @@ onBeforeUnmount(() => {
 <template>
   <AppHeader
     :room-code="session?.view.state?.phase === 'lobby' ? undefined : session?.view.roomCode"
-    :can-leave="session !== null"
+    :can-leave="session !== null && !editedList"
     @leave="leave"
   />
   <p v-if="session?.view.status === 'reconnecting'" class="notice" role="status">Connection lost. Reconnecting…</p>
   <main>
-    <HomeView v-if="!session" :initial-code="initialCode" @host="hostGame" @join="joinGame" />
+    <SongEditorView v-if="editedList" :list="editedList" @apply="applySongs" @close="editedList = null" />
+    <HomeView
+      v-else-if="!session"
+      :initial-code="initialCode"
+      @host="hostGame"
+      @join="joinGame"
+      @edit-songs="editSongs"
+    />
     <ErrorBanner
       v-else-if="session.view.error"
       :message="session.view.error"
@@ -110,7 +131,7 @@ onBeforeUnmount(() => {
     <PaperCard v-else-if="!session.view.state" class="connecting">
       <h1 class="title" role="status">Connecting to room {{ session.view.roomCode }}…</h1>
     </PaperCard>
-    <LobbyView v-else-if="session.view.state.phase === 'lobby'" :session="session" />
+    <LobbyView v-else-if="session.view.state.phase === 'lobby'" :session="session" @edit-songs="editSongs" />
     <ResultsView v-else-if="session.view.state.phase === 'ended'" :session="session" />
     <GameView v-else :session="session" />
   </main>

@@ -53,6 +53,14 @@ The host can load a list in the lobby from:
 
 The last list used is remembered by the host's browser.
 
+### Editing a list in the app
+
+**Edit the song list** on the home page, or **Edit the list** in the lobby (the room and its players stay), opens the current list. Each song has its link, its accepted answers (one per line, the first one is displayed at the reveal) and an optional start time.
+
+- **Save as .json** downloads the list and uses it for your games. To deploy it with the site, put the file in `src/frontend/public/songs.json`.
+- **Use this list** uses it without downloading it.
+- **Open a .json file** and **New list** start from another list.
+
 > Some YouTube videos (often official music videos) don't allow being embedded in other sites and won't play. `blindtest-songs validate --online` finds them.
 
 ### Song-list tools (uv)
@@ -82,6 +90,12 @@ uv run pytest      # Python tests
 
 To try multiplayer locally, open the dev server in two browser windows (one hosts, the other joins). Use `npm run dev -- --host` to join from a phone on the same Wi-Fi.
 
+### Working on a screen
+
+While `npm run dev` runs, <http://localhost:5173/dev> shows every screen (home, song list, lobby, game, results, errors) with made-up players and songs: no room, no network, and a timer that stands still. The bar at the top chooses the screen, host or player, the moment of the game and the number of players. The page updates as you save a file.
+
+**Alt+click** anything to open the component it comes from in your code editor. These previews (`src/dev/`) are not part of the built site.
+
 ### Project layout
 
 ```text
@@ -91,6 +105,7 @@ src/frontend/          Vue 3 + Vite + TypeScript app
   src/lib/match.ts       answer matching (normalization + Levenshtein distance)
   src/lib/songs.ts       song-list parsing and selection
   src/components/        atoms, molecules, organisms and pages (atomic design)
+  src/dev/               previews of every screen (development only)
   src/style.css          colours, fonts and shared styles
   src/assets/fonts/      bundled fonts (SIL Open Font License)
 src/blindtest/songs.py  song-list CLI (uv)
@@ -137,6 +152,7 @@ Songs are YouTube or direct links streamed by each device <br>
 Song-list tools managed with uv (`validate`, `from-folders`) <br>
 Fairer answer checking: accents and punctuation ignored, short titles must be exact <br>
 New look inspired by CD packaging <br>
+Song-list editor in the app, saved as a .json file <br>
 Game settings in the lobby, ranking at the end, players can rejoin <br>
 
 ### v0.3

@@ -11,6 +11,7 @@ import SongListPanel from '../organisms/SongListPanel.vue'
 import TrackList from '../organisms/TrackList.vue'
 
 const props = defineProps<{ session: Session }>()
+const emit = defineEmits<{ editSongs: [] }>()
 
 const view = computed(() => props.session.view)
 const state = computed(() => props.session.view.state!)
@@ -23,7 +24,7 @@ const host = computed(() => (props.session.role === 'host' ? props.session : nul
       <template #band><span class="label">Lobby</span></template>
       <RoomPanel :room-code="view.roomCode" :is-locked="state.locked" />
       <template v-if="host">
-        <SongListPanel :host="host" />
+        <SongListPanel :host="host" @edit="emit('editSongs')" />
         <SettingsPanel :host="host" :settings="state.settings" />
         <BaseButton tone="red" size="large" :disabled="!host.songs.value.length" @click="host.start()">
           <AppIcon name="play" />Start the game
