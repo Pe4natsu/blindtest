@@ -153,9 +153,23 @@ describe('HostGame', () => {
     expect(alice().score).toBe(0)
   })
 
+  it('does not take another title of the list for a misspelling', () => {
+    // Two songs of the same title: one accepts more answers, which must not count against the other.
+    game.setSongs([
+      { url: 'https://a/1.mp3', answers: ['Boruto'] },
+      { url: 'https://a/2.mp3', answers: ['Boruto', 'Borutto'] },
+      { url: 'https://a/3.mp3', answers: ['Naruto'] },
+    ])
+    do game.start()
+    while (game.snapshot().rounds[0].song.answers[0] !== 'Boruto')
+    game.play()
+    expect(game.submit('p1', 'naruto')).toBe('wrong')
+    expect(game.submit('p1', 'borutto')).toBe('correct')
+  })
+
   it('clamps settings', () => {
     game.updateSettings({ snippetSeconds: 0, maxTypos: 99, rounds: Number.NaN })
-    expect(game.settings).toMatchObject({ snippetSeconds: 3, maxTypos: 5, rounds: 30 })
+    expect(game.settings).toMatchObject({ snippetSeconds: 3, maxTypos: 4, rounds: 30 })
   })
 
   it('sends the answers only once the song is revealed', () => {

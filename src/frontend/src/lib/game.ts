@@ -10,7 +10,7 @@ import {
   type PlayerInfo,
   type Settings,
 } from './protocol'
-import { countTitles, pickSongs, type Song } from './songs'
+import { countTitles, pickSongs, titleKey, type Song } from './songs'
 
 export type SubmitResult = 'correct' | 'wrong' | 'ignored'
 
@@ -217,7 +217,8 @@ export class HostGame {
     const elapsed = this.clock() - this.guessStartedAt
     if (elapsed > this.settings.guessSeconds * 1000 + LATE_ANSWER_GRACE_MS) return 'ignored'
 
-    if (isCorrect(text, this.rounds[this.roundIndex].song.answers, this.settings.maxTypos)) {
+    const { song } = this.rounds[this.roundIndex]
+    if (isCorrect(text, song.answers, this.settings.maxTypos, this.answersOfOtherTitles(song))) {
       player.score += 1
       player.status = 'found'
       player.foundAfterMs = elapsed
@@ -261,6 +262,11 @@ export class HostGame {
     Object.assign(this, rest)
     this.players = new Map(players.map((p) => [p.id, p]))
     for (const player of players) this.disconnect(player.id)
+  }
+
+  private answersOfOtherTitles(song: Song): string[] {
+    const key = titleKey(song)
+    return this.songs.filter((s) => titleKey(s) !== key).flatMap((s) => s.answers)
   }
 
   private finish(): void {

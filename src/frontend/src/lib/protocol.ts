@@ -29,7 +29,7 @@ export const DEFAULT_SETTINGS: Settings = {
   snippetSeconds: 10,
   guessSeconds: 30,
   maxRandomStart: 60,
-  maxTypos: 2,
+  maxTypos: 4,
   onePerTitle: true,
 }
 
@@ -38,7 +38,7 @@ export const SETTING_LIMITS: Record<Exclude<keyof Settings, 'onePerTitle'>, [num
   snippetSeconds: [3, 120],
   guessSeconds: [5, 600],
   maxRandomStart: [0, 900],
-  maxTypos: [0, 5],
+  maxTypos: [0, 4],
 }
 
 /** Something every client must play now. A new `id` means "start playing". */
