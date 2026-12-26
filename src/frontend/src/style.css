@@ -1,0 +1,121 @@
+body {
+  font-family: Nunito, Arial, sans-serif;
+  background-color: #252525;
+  margin: 0;
+  padding: 20px;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image: url('./assets/bg-ai.png');
+  background-size: 20%;
+  background-repeat: repeat;
+  opacity: 0.5;
+}
+
+.content {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.topnav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: white;
+  margin-bottom: 1rem;
+}
+
+.brand {
+  font-weight: bold;
+  font-size: 1.2rem;
+}
+
+.link-button {
+  background: none;
+  border: 1px solid #ffffff80;
+  color: white;
+  border-radius: 5px;
+  padding: 0.4rem 0.8rem;
+  cursor: pointer;
+}
+
+.button {
+  background-color: #4c63af;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  cursor: pointer;
+  font-size: 16px;
+  border-radius: 5px;
+}
+
+.button:hover:not(:disabled) {
+  background-color: #4556a0;
+}
+
+.host-button {
+  background-color: #008cba;
+  color: white;
+  border: none;
+  padding: 20px;
+  cursor: pointer;
+  font-size: 16px;
+  border-radius: 5px;
+  min-width: 200px;
+}
+
+.host-button:hover:not(:disabled) {
+  background-color: #007a99;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.text-input {
+  box-sizing: border-box;
+  padding: 10px;
+  font-size: 16px;
+  border-radius: 5px;
+  border: 1px solid #ccc;
+}
+
+.correct-answer,
+.correct-answer:disabled {
+  background-color: #60ff609d !important;
+}
+
+.wrong-answer,
+.wrong-answer:disabled {
+  background-color: #ff000070 !important;
+}
+
+.banner {
+  background: #5a2630;
+  color: white;
+  padding: 1rem;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.banner-actions {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.connecting {
+  color: white;
+  text-align: center;
+}
+
+@media screen and (max-width: 600px) {
+  body {
+    padding: 10px;
+  }
+}

@@ -1,0 +1,23 @@
+[project]
+name = "blindtest"
+version = "1.0.0"
+description = "Song-list tools for the static multiplayer blind test"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+blindtest-songs = "blindtest.songs:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[build-system]
+requires = ["uv_build>=0.9.17,<0.10.0"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 110
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

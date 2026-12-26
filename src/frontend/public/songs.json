@@ -1,0 +1,38 @@
+{
+  "songs": [
+    {
+      "url": "https://www.youtube.com/watch?v=7aMOurgDB-o",
+      "answers": ["Tokyo Ghoul"]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=8OkpRK2_gVs",
+      "answers": ["Attack on Titan", "Shingeki no Kyojin", "L'Attaque des Titans", "SNK"]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=dFlDRhvM4L0",
+      "answers": ["Chainsaw Man"]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=atxYe-nOa9w",
+      "answers": ["One Punch Man", "OPM"]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=Bw-5Lka7gPE",
+      "answers": ["Mob Psycho 100"]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=CwkzK-F0Y00",
+      "answers": ["Demon Slayer", "Kimetsu no Yaiba"],
+      "start": 10
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=o6wtDPVkKqI",
+      "answers": ["Neon Genesis Evangelion", "Evangelion", "Shinseiki Evangelion"],
+      "start": 5
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=n2rVnRwW0h8",
+      "answers": ["Cowboy Bebop"]
+    }
+  ]
+}

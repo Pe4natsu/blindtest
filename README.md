@@ -1,88 +1,140 @@
 # Blind Test mini-app
-This project was made for fun and also as an opportunity to learn how to use <a href="https://flask.palletsprojects.com/en/2.3.x/"> Flask </a>.
 
-## In-Game
-### Launching
-Run ``./src/main.py <port> `` to launch the app on the port ``<port>``. Then access the URL of the app. You should land on the index page where you can enter the room:
-<div style="text-align:center">
-    <img src=./img/index.png width="400">
-</div>
+A multiplayer blind test that runs entirely in the browser: a static [Vue](https://vuejs.org/) site that can be hosted for free on GitHub Pages.
 
-### Waiting room
-The first player to enter the room is the host. He will be in charge of starting the game, playing songs and skipping to the next song. Wait for all the players to enter the room before starting the game.
-<div style="text-align:center">
-    <img src=./img/room.png width="400">
-</div>
+- The **host** creates a room. Their browser runs the game (players, scores, answer checking).
+- **Players** join from any device with the room code or invite link. Browsers talk to each other peer-to-peer over WebRTC ([PeerJS](https://peerjs.com/)).
+- **Songs are links**: YouTube videos or direct links to audio/video files. Every device streams the song itself, so everyone hears it, even remotely.
 
-### Guessing
-Once the host pushed the <b> Play Song </b> button, the song starts playing and all the players can try to guess the media where the song comes from (or the title of the song, depending on your definition in the ``./static/songs/songs.json`` file, cf. section [Structure](#structure) for more details). A message will display to indicate if a player has found or not the answer.
-<div style="text-align:center">
-    <img src=./img/guess.png width="400">
-    <img src=./img/submit.png width="400">
-</div>
+[uv](https://docs.astral.sh/uv/) manages the Python tools that build and check song lists.
 
-### Moving on 
-The song is revealed when the host first click on the <b> Next Song </b> button. All the players cannot submit any answer anymore. Then, the host has to click again on <b> Next Song </b> button to load the next song, and we start the [Guessing](#guessing) step again. At the end of the game, the host can restart a new one.
-<div style="text-align:center">
-    <img src=./img/reveal.png width="400">
-    <img src=./img/restart.png width="400">
-</div>
+## How a game works
 
+1. Pick a username and **Create a room**. Share the room code or the invite link, which is simply the site address followed by the code, e.g. `https://<user>.github.io/blindtest/K7M2Q`. The host's address bar shows it too.
+   For a private game, give the room a **password** when creating it, or set one in the lobby. Players then need it to join, and a change applies to the next people who join. The password stays in the host's browser: it is never sent to players.
+2. In the lobby, load a song list and adjust the settings (number of songs, snippet length, time to guess, typos allowed…), then **Start the game**.
+3. For each song the host clicks **Play song**: every device plays a snippet and the guessing timer starts. Players type the title. Case, accents and punctuation don't matter, and a few typos are tolerated on long titles. Everyone can see who has found it.
+4. The host clicks **Reveal** to show the video and the answer, then **Next song**.
+5. At the end, the ranking is shown and the host can start a new game.
 
-## Structure
-### Server
-Server-side is handled in ``main.py``. 
-You need to add a file ``config.json`` to define a ``SECRET_KEY`` and an ``IP_ADDRESS`` for the server.
-```
+Keep the host's tab open: closing it ends the room. A player who loses their connection can rejoin with the same browser and gets their score back.
+
+## Song lists
+
+A song list is a JSON file. The full form:
+
+```json
 {
-    "SECRET_KEY": "your_secret_key",
-    "IP_ADDRESS": "127.0.0.1"
+  "songs": [
+    { "url": "https://www.youtube.com/watch?v=XXXXXXXXXXX", "answers": ["My Hero Academia", "Boku no Hero Academia"], "start": 45 },
+    { "url": "https://media.example.com/songs/naruto-op1.mp3", "answers": ["Naruto"] }
+  ]
 }
 ```
-There are three routes: <br>
- ``/``: the ``index.html`` route that asks confirmation for entering the ``/room/`` route <br>
-``room``: the form to type the username and to join the game <br>
-``game``: the game itself where you can submit answer <br>
 
-### Client
-Client-side is handled in the ``./static`` folder. Put your songs files in ``./static/songs/`` and add a file ``./static/songs/songs.json`` where you list all the songs as the following:
-```
+- `url`: a YouTube link (`youtube.com/watch?v=…`, `youtu.be/…`, `/shorts/…`) or a direct link to an `.mp3`, `.mp4`, `.webm`… file. Use `https://` links: browsers block `http://` media on an `https` site.
+- `answers`: every accepted answer. The first one is displayed at the reveal.
+- `start` (optional): where the snippet starts, in seconds. A `?t=90` in a YouTube link works too. Otherwise a random start is used.
+
+Or the shorthand dict: the key holds the answers separated by `_`, the value is one link or a list of links:
+
+```json
 {
-    'songs': [
-        {
-            'src': "./static/songs/your_song_a.mp4",
-            'answer': ["valid_answer_a1", "valid_answer_a2"]
-        }, 
-        {
-            'src': "./static/songs/your_song_b.mp4",
-            'answer': ["valid_answer_b1"]
-        },
-    ]
+  "Naruto": "https://youtu.be/XXXXXXXXXXX",
+  "Attack on Titan_Shingeki no Kyojin": ["https://youtu.be/YYYYYYYYYYY", "https://youtu.be/ZZZZZZZZZZZ"]
 }
+```
 
-```
-### Building song list 
-You can use ``lst_songs.py`` to automatically build the file ``./static/songs/songs.json``. If you do so, you need to create a folder in ``./static/songs/`` entitled with the correct answers separated by ``_`` and to put all the corresponding songs in it. You can use either ``.mp3`` or ``.mp4`` files.
+The host can load a list in the lobby from:
 
+- **the bundled list**: put it in `src/frontend/public/songs.json` and it is deployed with the site;
+- **a JSON file** from their computer;
+- **a URL**, e.g. the "raw" link of a GitHub Gist.
+
+The last list used is remembered by the host's browser.
+
+> Some YouTube videos (often official music videos) don't allow being embedded in other sites and won't play. `blindtest-songs validate --online` finds them.
+
+### Song-list tools (uv)
+
+```sh
+uv sync                                                   # install the tools
+uv run blindtest-songs validate songs.json                # check the format, http links, duplicates
+uv run blindtest-songs validate songs.json --online       # also check that every link plays
+uv run blindtest-songs from-folders ./songs --base-url https://media.example.com/songs --limit 1 -o songs.json
 ```
-/static/
-├── songs/
-│    ├── My Hero Academia_Boku no Hero Academia/
-│    │       ├── mha_opening1.mp4 
-│    │       ├── mha_opening2.mp4 
-│    ├── The Simpson/
-│    │       ├── the simpson op1 [HD].mp4
-│    ├── songs.json
-├── css/
-├── js/
-├── medias/
+
+`from-folders` converts the old layout (one folder per title, named with the answers separated by `_`) into a song list. Upload the folders as they are to any static file host and pass its address as `--base-url`.
+
+## Development
+
+Requirements: [Node.js](https://nodejs.org/) 20.19+ and [uv](https://docs.astral.sh/uv/).
+
+From the repository root (the root `package.json` forwards to `src/frontend`):
+
+```sh
+npm install        # installs the app's dependencies in src/frontend
+npm run dev        # http://localhost:5173
+npm test           # unit tests (Vitest)
+npm run build      # static site in src/frontend/dist
+uv run pytest      # Python tests
 ```
+
+To try multiplayer locally, open the dev server in two browser windows (one hosts, the other joins). Use `npm run dev -- --host` to join from a phone on the same Wi-Fi.
+
+### Project layout
+
+```text
+src/frontend/          Vue 3 + Vite + TypeScript app
+  src/lib/game.ts        game rules (runs in the host's browser)
+  src/lib/session.ts     PeerJS networking for the host and the players
+  src/lib/match.ts       answer matching (normalization + Levenshtein distance)
+  src/lib/songs.ts       song-list parsing and selection
+  src/components/        Home, Lobby, Game screens and the media player
+src/blindtest/songs.py  song-list CLI (uv)
+tests/                  Python tests
+```
+
+## Deploying to GitHub Pages
+
+Two workflows:
+
+- `.github/workflows/ci.yml` runs the checks (ruff, pytest, type-check, Vitest, build) on every push to `main` and every pull request towards `main`.
+- `.github/workflows/pages.yml` deploys when a version tag (`v*`) is pushed. It runs the same checks first and deploys only if they pass.
+
+One-time setup:
+
+1. On GitHub, open **Settings → Pages** and set **Source** to **GitHub Actions**.
+2. Open **Settings → Environments → github-pages → Deployment branches and tags**, and add a **tag** rule `v*`. By default, only the default branch may deploy, so a tag would be refused.
+
+To release:
+
+```sh
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+The game is then at `https://<user>.github.io/<repo>/`, and rooms at `https://<user>.github.io/<repo>/<ROOM>`.
+
+GitHub Pages can't route `/<repo>/<ROOM>` to the app, so the build also writes `404.html`, a copy of `index.html`, which Pages serves for unknown paths. The game works normally, but room links are technically answered with a 404 status. The workflow passes the site's path to the build (`BASE_PATH`). For a local build that mimics Pages, run `BASE_PATH=/blindtest npm run build`.
+
+### Limitations
+
+- Rooms are created on the free public PeerJS server, which only helps browsers find each other; game data goes directly between browsers. Some strict networks (corporate, some mobile carriers) block peer-to-peer connections. A player on such a network cannot join.
+- Every player's browser receives the song link to play it, so a determined player could find the answer in the browser's developer tools.
+- Browsers may block autoplay with sound until the page has been clicked. If a song doesn't start, a **Tap to play** button appears.
+- YouTube "error 5" means its player failed to play the video. The app retries twice with a fresh player. If it keeps failing, it is usually a browser extension (ad blocker, privacy shield): allow the site and youtube.com in it.
+- If a song's start is past the end of its YouTube video, YouTube plays the video from the beginning instead.
 
 ## Updates
-### TO DO
-<li> Fix blocking bug if timer of the last player is zero
-<li> Add a channel where you can see all submitted answers if you have found 
-<li> Add a time based score
+
+### v1.0
+Rewrite as a static Vue app that can be hosted on GitHub Pages: no Python server anymore <br>
+Peer-to-peer multiplayer with room codes and invite links <br>
+Songs are YouTube or direct links streamed by each device <br>
+Song-list tools managed with uv (`validate`, `from-folders`) <br>
+Fairer answer checking: accents and punctuation ignored, short titles must be exact <br>
+Game settings in the lobby, ranking at the end, players can rejoin <br>
 
 ### v0.3
 Add song counter <br>

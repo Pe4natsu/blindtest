@@ -1,15 +1,26 @@
+# Media and local data (never publish copyrighted songs)
 *.mp3
 *.mp4
 *.wav
-*.json
-*.txt
+*.m4a
+*.webm
+anime/
+src/static/songs/
+chat_history/
+*.sqlite
 *.log
 *.tmp
 *.bak
 *.swp
-*.sqlite
-.venv/
 .DS_Store
+
+# Python
+.venv/
+__pycache__/
+.ruff_cache/
+.pytest_cache/
+
+# Node
 node_modules/
 dist/
 build/

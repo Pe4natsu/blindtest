@@ -1,0 +1,12 @@
+{
+  "name": "blindtest-root",
+  "private": true,
+  "description": "Shortcuts so npm commands work from the repo root; the app lives in src/frontend.",
+  "scripts": {
+    "postinstall": "npm --prefix src/frontend install",
+    "dev": "npm --prefix src/frontend run dev --",
+    "build": "npm --prefix src/frontend run build",
+    "preview": "npm --prefix src/frontend run preview --",
+    "test": "npm --prefix src/frontend test"
+  }
+}
