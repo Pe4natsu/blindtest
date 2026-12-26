@@ -168,10 +168,17 @@ export class HostGame {
       this.phase = 'round'
       this.resetRound()
     } else {
-      this.phase = 'ended'
-      this.playback = null
-      this.guessStartedAt = null
+      this.finish()
     }
+  }
+
+  /** Stops the game early. Only the songs played so far count; without any, there is no ranking. */
+  end(): void {
+    if (this.phase !== 'round' && this.phase !== 'revealed') return
+    const isCurrentPlayed = this.phase === 'revealed' || this.guessStartedAt !== null
+    this.rounds = this.rounds.slice(0, this.roundIndex + (isCurrentPlayed ? 1 : 0))
+    if (this.rounds.length > 0) this.finish()
+    else this.backToLobby()
   }
 
   backToLobby(): void {
@@ -219,6 +226,12 @@ export class HostGame {
       guessRemainingMs: this.phase === 'round' ? this.remainingMs() : null,
       revealedAnswers: this.phase === 'revealed' ? this.rounds[this.roundIndex].song.answers.slice() : null,
     }
+  }
+
+  private finish(): void {
+    this.phase = 'ended'
+    this.playback = null
+    this.guessStartedAt = null
   }
 
   private resetRound(): void {

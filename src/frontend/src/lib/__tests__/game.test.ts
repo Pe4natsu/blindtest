@@ -54,6 +54,33 @@ describe('HostGame', () => {
     expect(game.publicState().phase).toBe('ended')
   })
 
+  it('can be ended early, counting only the songs played', () => {
+    game.end() // ignored: no game is running
+    expect(game.publicState().phase).toBe('lobby')
+
+    game.start()
+    game.play()
+    game.submit('p1', rightAnswer())
+    game.end()
+    expect(game.publicState()).toMatchObject({ phase: 'ended', totalRounds: 1, playback: null, guessRemainingMs: null })
+    expect(alice().score).toBe(1)
+
+    game.start()
+    game.play()
+    game.reveal()
+    game.next()
+    game.end() // the second song has not been played
+    expect(game.publicState()).toMatchObject({ phase: 'ended', totalRounds: 1 })
+  })
+
+  it('goes back to the lobby when ended before any song', () => {
+    game.start()
+    game.end()
+    expect(game.publicState().phase).toBe('lobby')
+    expect(game.start()).toBe(true)
+    expect(game.publicState().totalRounds).toBe(2)
+  })
+
   it('scores correct answers once and reports wrong ones', () => {
     game.start()
     expect(game.submit('p1', 'Naruto')).toBe('ignored') // the song has not been played yet

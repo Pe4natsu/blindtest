@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { clampStart, youtubeId } from '../lib/media'
-import type { Playback } from '../lib/protocol'
-import { YT_PLAYING, describeYouTubeError, loadYouTubeApi, type YTPlayer } from '../lib/youtube'
+import { clampStart, youtubeId } from '../../lib/media'
+import type { Playback } from '../../lib/protocol'
+import { YT_PLAYING, describeYouTubeError, loadYouTubeApi, type YTPlayer } from '../../lib/youtube'
+import AppIcon from '../atoms/AppIcon.vue'
+import BaseButton from '../atoms/BaseButton.vue'
 
 const props = defineProps<{
   playback: Playback | null
@@ -14,6 +16,7 @@ const videoEl = ref<HTMLVideoElement>()
 const ytHost = ref<HTMLDivElement>()
 const kind = ref<'file' | 'youtube'>('file')
 const blocked = ref(false)
+const isPlaying = ref(false)
 const error = ref<string | null>(null)
 const volume = ref(Number(localStorage.getItem('blindtest.volume') ?? 80))
 
@@ -44,6 +47,7 @@ function stopAll(): void {
   yt?.pauseVideo()
   ytPending = null
   blocked.value = false
+  isPlaying.value = false
 }
 
 function schedulePause(seconds: number, t: number): void {
@@ -157,6 +161,7 @@ function loadSnippet(player: YTPlayer, videoId: string, start: number, seconds: 
 function onYouTubeState(state: number): void {
   const pending = ytPending
   if (!pending || pending.token !== token || !yt) return
+  isPlaying.value = state === YT_PLAYING
   if (state === YT_PLAYING && !pending.started) {
     pending.started = true
     blocked.value = false
@@ -169,6 +174,7 @@ function onYouTubeError(code: number): void {
   if (!pending || pending.token !== token) return
   clearTimeout(blockedTimer)
   blocked.value = false
+  isPlaying.value = false
   if (code === 5 && pending.retries < YT_MAX_RETRIES) {
     // Throw the player away (it can stay broken) and load the song again in a fresh one.
     yt?.destroy()
@@ -218,72 +224,83 @@ onBeforeUnmount(() => {
 <template>
   <div class="stage">
     <div class="screen">
-      <video v-show="kind === 'file'" ref="videoEl" playsinline preload="auto" @error="onVideoError" />
+      <video
+        v-show="kind === 'file'"
+        ref="videoEl"
+        playsinline
+        preload="auto"
+        @playing="isPlaying = true"
+        @pause="isPlaying = false"
+        @error="onVideoError"
+      />
       <div v-show="kind === 'youtube'" ref="ytHost" class="yt-host" />
-      <div v-if="covered" class="cover"><slot name="cover" /></div>
-      <button v-if="blocked" class="button tap-to-play" @click="resume">🔊 Tap to play the song</button>
+      <div v-if="covered" class="cover"><slot name="cover" :is-playing="isPlaying" /></div>
+      <div v-if="blocked" class="blocked">
+        <BaseButton tone="pink" size="large" @click="resume"><AppIcon name="play" />Tap to play</BaseButton>
+      </div>
     </div>
-    <p v-if="error" class="media-error">{{ error }}</p>
+    <p v-if="error" class="media-error error" role="alert">{{ error }}</p>
     <label class="volume">
-      <span aria-hidden="true">🔈</span>
+      <AppIcon name="volume" />
       <input v-model.number="volume" type="range" min="0" max="100" aria-label="Volume" />
     </label>
   </div>
 </template>
 
 <style scoped>
-.stage {
-  width: 100%;
-}
 .screen {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  background: #000;
-  border-radius: 8px;
+  background: var(--ink);
+  border: var(--outline);
   overflow: hidden;
 }
 video,
 .yt-host,
 .yt-host :deep(iframe) {
+  display: block;
   width: 100%;
   height: 100%;
   border: 0;
   pointer-events: none;
 }
-.cover {
+.cover,
+.blocked {
   position: absolute;
   inset: 0;
   display: flex;
+}
+.blocked {
   align-items: center;
   justify-content: center;
-  background: radial-gradient(circle at center, #3a4a6b, #1b2233);
-  color: white;
-  font-size: 1.2rem;
-  text-align: center;
-  padding: 1rem;
 }
-.tap-to-play {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 2;
-  margin: 0;
+.cover {
+  background: var(--navy);
+  color: var(--cream);
 }
 .media-error {
-  color: #ffb4b4;
-  margin: 0.5rem 0 0;
+  margin-top: 8px;
 }
 .volume {
+  min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-  color: white;
+  gap: 8px;
+  color: var(--navy);
 }
 .volume input {
   width: 140px;
+  height: 44px;
+  accent-color: var(--navy);
+}
+
+/* Phone held sideways, or its keyboard open: keep room for the answer box. */
+@media (max-height: 500px) {
+  .screen {
+    aspect-ratio: auto;
+    height: max(130px, 45dvh);
+  }
 }
 </style>

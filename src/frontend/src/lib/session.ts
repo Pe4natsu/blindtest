@@ -288,6 +288,11 @@ export class HostSession implements BaseSession {
     this.sync()
   }
 
+  endGame(): void {
+    this.game.end()
+    this.sync()
+  }
+
   backToLobby(): void {
     this.game.backToLobby()
     this.sync()

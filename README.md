@@ -13,9 +13,9 @@ A multiplayer blind test that runs entirely in the browser: a static [Vue](https
 1. Pick a username and **Create a room**. Share the room code or the invite link, which is simply the site address followed by the code, e.g. `https://<user>.github.io/blindtest/K7M2Q`. The host's address bar shows it too.
    For a private game, give the room a **password** when creating it, or set one in the lobby. Players then need it to join, and a change applies to the next people who join. The password stays in the host's browser: it is never sent to players.
 2. In the lobby, load a song list and adjust the settings (number of songs, snippet length, time to guess, typos allowed…), then **Start the game**.
-3. For each song the host clicks **Play song**: every device plays a snippet and the guessing timer starts. Players type the title. Case, accents and punctuation don't matter, and a few typos are tolerated on long titles. Everyone can see who has found it.
-4. The host clicks **Reveal** to show the video and the answer, then **Next song**.
-5. At the end, the ranking is shown and the host can start a new game.
+3. For each song the host clicks **Play**: every device plays a snippet and the guessing timer starts. Players type the title. Case, accents and punctuation don't matter, and a few typos are tolerated on long titles. Everyone can see who has found it.
+4. The host clicks **Reveal** to show the video and the answer, then **Next**.
+5. At the end, the ranking is shown and the host can start a new game. The host can also click **End game** at any time: the ranking then counts only the songs played so far.
 
 Keep the host's tab open: closing it ends the room. A player who loses their connection can rejoin with the same browser and gets their score back.
 
@@ -90,7 +90,9 @@ src/frontend/          Vue 3 + Vite + TypeScript app
   src/lib/session.ts     PeerJS networking for the host and the players
   src/lib/match.ts       answer matching (normalization + Levenshtein distance)
   src/lib/songs.ts       song-list parsing and selection
-  src/components/        Home, Lobby, Game screens and the media player
+  src/components/        atoms, molecules, organisms and pages (atomic design)
+  src/style.css          colours, fonts and shared styles
+  src/assets/fonts/      bundled fonts (SIL Open Font License)
 src/blindtest/songs.py  song-list CLI (uv)
 tests/                  Python tests
 ```
@@ -134,6 +136,7 @@ Peer-to-peer multiplayer with room codes and invite links <br>
 Songs are YouTube or direct links streamed by each device <br>
 Song-list tools managed with uv (`validate`, `from-folders`) <br>
 Fairer answer checking: accents and punctuation ignored, short titles must be exact <br>
+New look inspired by CD packaging <br>
 Game settings in the lobby, ranking at the end, players can rejoin <br>
 
 ### v0.3

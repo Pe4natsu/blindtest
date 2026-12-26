@@ -1,121 +1,165 @@
-body {
-  font-family: Nunito, Arial, sans-serif;
-  background-color: #252525;
-  margin: 0;
-  padding: 20px;
+@import './fonts.css';
+
+:root {
+  --violet: #b850fa;
+  --navy: #1f3f73;
+  --pink: #f0b6f0;
+  --cream: #fbf1e6;
+  --blush: #ebcfcb;
+  --ink: #1a1720;
+  --red: #c93644;
+  --red-soft: #f5a3a0;
+  --green: #74d98a;
+  --muted: #56505f;
+
+  --font-display: 'Dela Gothic One', 'Arial Black', sans-serif;
+  --font-body: 'Zen Kaku Gothic New', Arial, sans-serif;
+  --font-mono: 'DM Mono', Consolas, monospace;
+
+  --outline: 2px solid var(--ink);
+  --focus: var(--navy);
 }
 
-body::after {
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 24px;
+  min-height: 100dvh;
+  font-family: var(--font-body);
+  color: var(--ink);
+  background: #8741c3; /* the violet as it looks under the pattern's tint */
+}
+
+/* One tile larger than the screen, moved by exactly one tile: the drift loops without a jump. */
+body::before {
   content: '';
   position: fixed;
-  inset: 0;
+  inset: -224px 0 0 -300px;
   z-index: -1;
-  background-image: url('./assets/bg-ai.png');
-  background-size: 20%;
-  background-repeat: repeat;
-  opacity: 0.5;
+  background:
+    linear-gradient(rgb(22 30 66 / 30%), rgb(22 30 66 / 30%)),
+    url('./assets/bg-ai.png') 0 0 / 300px 224px;
+  animation: drift 60s linear infinite;
 }
 
-.content {
-  max-width: 900px;
+@keyframes drift {
+  to {
+    transform: translate(300px, 224px);
+  }
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+#app {
+  max-width: 1120px;
   margin: 0 auto;
-}
-
-.topnav {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  color: white;
-  margin-bottom: 1rem;
+  flex-direction: column;
+  gap: 24px;
 }
 
-.brand {
-  font-weight: bold;
-  font-size: 1.2rem;
-}
-
-.link-button {
-  background: none;
-  border: 1px solid #ffffff80;
-  color: white;
-  border-radius: 5px;
-  padding: 0.4rem 0.8rem;
-  cursor: pointer;
-}
-
-.button {
-  background-color: #4c63af;
-  color: white;
-  border: none;
-  padding: 10px 20px;
-  cursor: pointer;
-  font-size: 16px;
-  border-radius: 5px;
-}
-
-.button:hover:not(:disabled) {
-  background-color: #4556a0;
-}
-
-.host-button {
-  background-color: #008cba;
-  color: white;
-  border: none;
-  padding: 20px;
-  cursor: pointer;
-  font-size: 16px;
-  border-radius: 5px;
-  min-width: 200px;
-}
-
-.host-button:hover:not(:disabled) {
-  background-color: #007a99;
-}
-
-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.text-input {
-  box-sizing: border-box;
-  padding: 10px;
-  font-size: 16px;
-  border-radius: 5px;
-  border: 1px solid #ccc;
-}
-
-.correct-answer,
-.correct-answer:disabled {
-  background-color: #60ff609d !important;
-}
-
-.wrong-answer,
-.wrong-answer:disabled {
-  background-color: #ff000070 !important;
-}
-
-.banner {
-  background: #5a2630;
-  color: white;
-  padding: 1rem;
-  border-radius: 10px;
-  text-align: center;
-}
-
-.banner-actions {
+/* A wide card with a narrow column next to it, stacked when there is no room. */
+.layout {
   display: flex;
-  justify-content: center;
-  gap: 0.5rem;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px;
+}
+.layout > :first-child {
+  flex: 999 1 560px;
+  min-width: 0;
+}
+.layout > aside {
+  flex: 1 1 280px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
 }
 
-.connecting {
-  color: white;
-  text-align: center;
+.title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.25rem;
+  line-height: 1.3;
+  color: var(--navy);
+  overflow-wrap: anywhere;
+}
+.title.big {
+  font-size: 1.9rem;
 }
 
-@media screen and (max-width: 600px) {
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--navy);
+}
+
+.input {
+  width: 100%;
+  min-width: 0;
+  height: 50px;
+  padding: 0 16px;
+  font-size: 1.06rem;
+  background: white;
+  border: var(--outline);
+  border-radius: 0;
+}
+
+.divided {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 20px;
+  border-top: 2px dashed var(--navy);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.error {
+  font-weight: 700;
+  color: #b3261e;
+}
+
+@media (max-width: 640px) {
   body {
-    padding: 10px;
+    padding: 14px;
+  }
+  .title.big {
+    font-size: 1.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
   }
 }

@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
-import GameView from './components/GameView.vue'
-import HomeView from './components/HomeView.vue'
-import LobbyView from './components/LobbyView.vue'
-import { MAX_PASSWORD_LENGTH } from './lib/protocol'
+import ErrorBanner from './components/molecules/ErrorBanner.vue'
+import PaperCard from './components/molecules/PaperCard.vue'
+import AppHeader from './components/organisms/AppHeader.vue'
+import GameView from './components/pages/GameView.vue'
+import HomeView from './components/pages/HomeView.vue'
+import LobbyView from './components/pages/LobbyView.vue'
+import ResultsView from './components/pages/ResultsView.vue'
 import { roomFromPath, showRoomInAddressBar } from './lib/route'
 import { ClientSession, HostSession, type Session } from './lib/session'
 import { loadBundledSongList, restoreSongList } from './lib/songStore'
@@ -18,8 +21,6 @@ watch(
   (code) => showRoomInAddressBar(code || null),
 )
 let lastJoin: { code: string; name: string; password: string } | null = null
-/** Typed in the banner when the host asks for a (better) password. */
-const retryPassword = ref('')
 
 async function hostGame(name: string, password: string): Promise<void> {
   const host = new HostSession(name, password)
@@ -35,7 +36,6 @@ function joinGame(code: string, name: string, password: string): void {
 
 function rejoin(password = lastJoin?.password ?? ''): void {
   if (lastJoin) joinGame(lastJoin.code, lastJoin.name, password)
-  retryPassword.value = ''
 }
 
 function isHostingOthers(): boolean {
@@ -69,36 +69,33 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <main class="content">
+  <AppHeader
+    :room-code="session?.view.state?.phase === 'lobby' ? undefined : session?.view.roomCode"
+    :can-leave="session !== null"
+    @leave="leave"
+  />
+  <main>
     <HomeView v-if="!session" :initial-code="initialCode" @host="hostGame" @join="joinGame" />
-    <template v-else>
-      <header class="topnav">
-        <span class="brand">Blind Test</span>
-        <button class="link-button" @click="leave">Leave</button>
-      </header>
-      <div v-if="session.view.error" class="banner">
-        <p>{{ session.view.error }}</p>
-        <form v-if="session.view.errorCode === 'password'" class="banner-actions" @submit.prevent="rejoin(retryPassword)">
-          <input
-            v-model="retryPassword"
-            class="text-input"
-            type="password"
-            placeholder="Room password"
-            :maxlength="MAX_PASSWORD_LENGTH"
-            autocomplete="off"
-            autofocus
-          />
-          <button class="button" type="submit" :disabled="!retryPassword.trim()">Join</button>
-          <button class="button" type="button" @click="leave">Back to home</button>
-        </form>
-        <div v-else class="banner-actions">
-          <button v-if="session.role === 'player'" class="button" @click="rejoin()">Try again</button>
-          <button class="button" @click="leave">Back to home</button>
-        </div>
-      </div>
-      <p v-else-if="!session.view.state" class="connecting">Connecting to room {{ session.view.roomCode }}…</p>
-      <LobbyView v-else-if="session.view.state.phase === 'lobby'" :session="session" />
-      <GameView v-else :session="session" />
-    </template>
+    <ErrorBanner
+      v-else-if="session.view.error"
+      :message="session.view.error"
+      :needs-password="session.view.errorCode === 'password'"
+      :can-retry="session.role === 'player'"
+      @retry="rejoin"
+      @leave="leave"
+    />
+    <PaperCard v-else-if="!session.view.state" class="connecting">
+      <h1 class="title" role="status">Connecting to room {{ session.view.roomCode }}…</h1>
+    </PaperCard>
+    <LobbyView v-else-if="session.view.state.phase === 'lobby'" :session="session" />
+    <ResultsView v-else-if="session.view.state.phase === 'ended'" :session="session" />
+    <GameView v-else :session="session" />
   </main>
 </template>
+
+<style scoped>
+.connecting {
+  width: min(520px, 100%);
+  margin: 0 auto;
+}
+</style>
