@@ -63,7 +63,7 @@ The last list used is remembered by the host's browser.
 
 ### Editing a list in the app
 
-**Song editor** on the home page, or **Edit the list** when preparing a game (a room and its players stay), opens the current list. Each song has its link, its accepted answers (one per line, the first one is displayed at the reveal) and an optional start time.
+**Song editor** on the home page, or **Edit the list** when preparing a game (a room and its players stay), opens the current list. Each song has its link, its accepted answers (one per line, the first one is displayed at the reveal) and an optional start time. Long lists are split into pages; choose how many songs each one shows.
 
 - **Save as .json** downloads the list and uses it for your games. To deploy it with the site, put the file in `src/frontend/public/songs.json`.
 - **Use this list** uses it without downloading it.

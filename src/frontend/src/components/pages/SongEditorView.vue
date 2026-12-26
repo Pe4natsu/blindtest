@@ -1,15 +1,14 @@
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import { useSongEditor } from '../../composables/useSongEditor'
-import { downloadSongList, draftProblem, fileNameFor, isBlank, type SongDraft } from '../../lib/songDraft'
+import { downloadSongList, fileNameFor, isBlank } from '../../lib/songDraft'
 import type { StoredSongList } from '../../lib/songStore'
 import { loadSongListFromFile } from '../../lib/songs'
 import BaseButton from '../atoms/BaseButton.vue'
 import JsonFileButton from '../molecules/JsonFileButton.vue'
 import ObiCard from '../molecules/ObiCard.vue'
 import SaveBar from '../molecules/SaveBar.vue'
-import SongRow from '../molecules/SongRow.vue'
-import TextField from '../molecules/TextField.vue'
+import SongRows from '../organisms/SongRows.vue'
 
 const props = defineProps<{ list: StoredSongList }>()
 const emit = defineEmits<{ apply: [list: StoredSongList]; close: [] }>()
@@ -17,7 +16,7 @@ const emit = defineEmits<{ apply: [list: StoredSongList]; close: [] }>()
 const { drafts, source, isDirty, lastRemoved, open, add, remove, undoRemove, incomplete, finish } = useSongEditor(
   props.list,
 )
-const search = ref('')
+const songRows = useTemplateRef<InstanceType<typeof SongRows>>('rows')
 const message = ref('')
 const error = ref<string | null>(null)
 /** Problems are only pointed out once the user tries to save. */
@@ -29,19 +28,8 @@ const blocker = computed(() => {
 })
 const status = computed(() => (isDirty.value ? 'Unsaved changes.' : message.value))
 
-const rows = computed(() => {
-  const words = search.value.trim().toLowerCase()
-  return drafts.value
-    .map((draft, index) => ({ draft, number: index + 1 }))
-    .filter(({ draft }) => !words || isBlank(draft) || `${draft.answers}\n${draft.url}`.toLowerCase().includes(words))
-})
-
-function problemOf(draft: SongDraft): string | null {
-  return isChecked.value && !isBlank(draft) ? draftProblem(draft) : null
-}
-
 function reset(): void {
-  search.value = ''
+  songRows.value?.reset()
   message.value = ''
   error.value = null
   isChecked.value = false
@@ -49,13 +37,6 @@ function reset(): void {
 
 function canDiscard(): boolean {
   return !isDirty.value || confirm('Discard your changes to the song list?')
-}
-
-async function focusSong(draft: SongDraft): Promise<void> {
-  await nextTick()
-  const row = document.getElementById(`song-${draft.id}`)
-  row?.scrollIntoView({ block: 'center' })
-  row?.querySelector('input')?.focus({ preventScroll: true })
 }
 
 function handleNew(): void {
@@ -74,9 +55,10 @@ async function handleFile(file: File): Promise<void> {
   }
 }
 
-function handleAdd(): void {
-  search.value = ''
-  void focusSong(add())
+async function handleAdd(): Promise<void> {
+  const draft = add()
+  await nextTick()
+  void songRows.value?.show(draft)
 }
 
 /** Hands the list over to the game, or points at what must be fixed first. */
@@ -85,8 +67,7 @@ function apply(name?: string): StoredSongList | null {
   error.value = null
   if (incomplete.value) {
     isChecked.value = true
-    search.value = ''
-    void focusSong(incomplete.value)
+    void songRows.value?.show(incomplete.value)
     return null
   }
   isChecked.value = false
@@ -127,22 +108,7 @@ function handleClose(): void {
       <JsonFileButton @pick="handleFile">Open a .json file</JsonFileButton>
       <BaseButton size="small" @click="handleNew">New list</BaseButton>
     </div>
-    <TextField v-if="drafts.length > 5" v-model="search" label="Find a song" type="search" placeholder="Title or link" />
-
-    <ol v-if="rows.length" class="songs">
-      <SongRow
-        v-for="{ draft, number } in rows"
-        :id="`song-${draft.id}`"
-        :key="draft.id"
-        v-model:url="draft.url"
-        v-model:answers="draft.answers"
-        v-model:start="draft.start"
-        :number="number"
-        :problem="problemOf(draft)"
-        @remove="remove(draft)"
-      />
-    </ol>
-    <p v-else>{{ search ? 'No song matches.' : 'This list is empty.' }}</p>
+    <SongRows ref="rows" :drafts="drafts" :show-problems="isChecked" @remove="remove" />
     <div class="row"><BaseButton tone="pink" @click="handleAdd">Add a song</BaseButton></div>
 
     <SaveBar
@@ -167,13 +133,5 @@ function handleClose(): void {
   font-family: var(--font-mono);
   font-size: 0.85rem;
   overflow-wrap: anywhere;
-}
-.songs {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
 </style>
