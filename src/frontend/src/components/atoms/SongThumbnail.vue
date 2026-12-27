@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { youtubeId } from '../../lib/media'
+import { youtubeId } from '../../lib/videos/media'
 import AppIcon from './AppIcon.vue'
 
 const props = defineProps<{ url: string }>()

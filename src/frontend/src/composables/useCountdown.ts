@@ -1,5 +1,5 @@
 import { computed, onBeforeUnmount, ref } from 'vue'
-import type { SessionView } from '../lib/session'
+import type { SessionView } from '../lib/session/session'
 
 /** Guessing time left, computed locally from the time left when the last state arrived. */
 export function useCountdown(view: () => SessionView) {

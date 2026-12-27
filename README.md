@@ -108,12 +108,10 @@ While `npm run dev` runs, <http://localhost:5173/dev> shows every screen (home, 
 
 ```text
 src/frontend/          Vue 3 + Vite + TypeScript app
-  src/lib/game.ts        game rules (runs in the host's browser)
-  src/lib/localSession.ts  a game run by this browser, shared by solo mode and the host
-  src/lib/soloSession.ts   solo mode
-  src/lib/session.ts     PeerJS networking for the host and the players
-  src/lib/match.ts       answer matching (normalization + Levenshtein distance)
-  src/lib/songs.ts       song-list parsing and selection
+  src/lib/game/          game rules, answer matching (Levenshtein distance), ranking
+  src/lib/session/       running a game: solo, host and players (PeerJS), messages, saved games
+  src/lib/songs/         song lists: parsing, storage, editing, import from a playlist
+  src/lib/videos/        media links, YouTube player, telling ads from songs
   src/components/        atoms, molecules, organisms and pages (atomic design)
   src/dev/               previews of every screen (development only)
   src/style.css          colours, fonts and shared styles

@@ -1,6 +1,6 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { draftProblem, draftToSong, isBlank, newDraft, type SongDraft } from '../lib/songDraft'
-import type { StoredSongList } from '../lib/songStore'
+import { draftProblem, draftToSong, isBlank, newDraft, type SongDraft } from '../lib/songs/songDraft'
+import type { StoredSongList } from '../lib/songs/songStore'
 
 /** Holds the song list being edited, which only applies once `finish` accepts it. */
 export function useSongEditor(initial: StoredSongList) {

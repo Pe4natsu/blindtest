@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { plural } from '../../lib/plural'
-import type { RankedPlayer } from '../../lib/ranking'
+import type { RankedPlayer } from '../../lib/game/ranking'
 import AppIcon, { type IconName } from '../atoms/AppIcon.vue'
 import ChartDisc from '../atoms/ChartDisc.vue'
 

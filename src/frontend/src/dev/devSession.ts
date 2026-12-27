@@ -1,8 +1,8 @@
 import { reactive, ref, shallowRef } from 'vue'
-import { HostGame } from '../lib/game'
-import type { ClientSession, HostSession, Session, SessionView } from '../lib/session'
-import type { SoloSession } from '../lib/soloSession'
-import type { Song } from '../lib/songs'
+import { HostGame } from '../lib/game/game'
+import type { ClientSession, HostSession, Session, SessionView } from '../lib/session/session'
+import type { SoloSession } from '../lib/session/soloSession'
+import type { Song } from '../lib/songs/songs'
 
 export const STAGES = ['Not played yet', 'Waiting for the song', 'Guessing', 'Wrong answer', 'Found', 'Gave up', "Time's up", 'Revealed'] as const
 export type Stage = (typeof STAGES)[number]

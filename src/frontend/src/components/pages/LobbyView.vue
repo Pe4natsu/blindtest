@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { Session } from '../../lib/session'
+import type { Session } from '../../lib/session/session'
 import AppIcon from '../atoms/AppIcon.vue'
 import BaseButton from '../atoms/BaseButton.vue'
 import ObiCard from '../molecules/ObiCard.vue'

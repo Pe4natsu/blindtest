@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { PublicState } from '../../lib/protocol'
-import type { LocalSession } from '../../lib/localSession'
+import type { PublicState } from '../../lib/session/protocol'
+import type { LocalSession } from '../../lib/session/localSession'
 import AppIcon from '../atoms/AppIcon.vue'
 import BaseButton from '../atoms/BaseButton.vue'
 

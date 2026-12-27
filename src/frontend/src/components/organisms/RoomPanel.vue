@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef } from 'vue'
-import { roomUrl } from '../../lib/route'
+import { roomUrl } from '../../lib/session/route'
 import AppIcon from '../atoms/AppIcon.vue'
 import BaseButton from '../atoms/BaseButton.vue'
 import TextField from '../molecules/TextField.vue'

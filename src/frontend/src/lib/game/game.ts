@@ -1,5 +1,5 @@
 import { isCorrect } from './match'
-import { urlStartTime } from './media'
+import { urlStartTime } from '../videos/media'
 import {
   DEFAULT_SETTINGS,
   MAX_POINTS,
@@ -10,8 +10,8 @@ import {
   type Playback,
   type PlayerInfo,
   type Settings,
-} from './protocol'
-import { countTitles, pickSongs, titleKey, type Song } from './songs'
+} from '../session/protocol'
+import { countTitles, pickSongs, titleKey, type Song } from '../songs/songs'
 
 export type SubmitResult = 'correct' | 'wrong' | 'ignored'
 

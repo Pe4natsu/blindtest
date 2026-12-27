@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { MAX_PASSWORD_LENGTH } from '../../lib/protocol'
-import type { HostSession } from '../../lib/session'
+import { MAX_PASSWORD_LENGTH } from '../../lib/session/protocol'
+import type { HostSession } from '../../lib/session/session'
 import BaseButton from '../atoms/BaseButton.vue'
 import PaperCard from '../molecules/PaperCard.vue'
 import TextField from '../molecules/TextField.vue'

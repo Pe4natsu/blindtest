@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { SETTING_LIMITS, type Settings } from '../../lib/protocol'
-import type { LocalSession } from '../../lib/localSession'
-import { countTitles } from '../../lib/songs'
+import { SETTING_LIMITS, type Settings } from '../../lib/session/protocol'
+import type { LocalSession } from '../../lib/session/localSession'
+import { countTitles } from '../../lib/songs/songs'
 
 const props = defineProps<{ host: LocalSession; settings: Settings }>()
 

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextTick, ref } from 'vue'
-import { usePagination } from '../../composables/usePagination'
+import { usePagination } from '../usePagination'
 
 describe('usePagination', () => {
   const storage = new Map<string, string>()

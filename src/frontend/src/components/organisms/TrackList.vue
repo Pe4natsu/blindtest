@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { plural } from '../../lib/plural'
-import type { PlayerInfo } from '../../lib/protocol'
+import type { PlayerInfo } from '../../lib/session/protocol'
 import AppIcon from '../atoms/AppIcon.vue'
 import FitText from '../atoms/FitText.vue'
 import PaperCard from '../molecules/PaperCard.vue'

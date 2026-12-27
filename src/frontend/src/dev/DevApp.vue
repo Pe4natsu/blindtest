@@ -6,7 +6,7 @@ import HomeView from '../components/pages/HomeView.vue'
 import SessionView from '../components/pages/SessionView.vue'
 import SongEditorView from '../components/pages/SongEditorView.vue'
 import TutorialView from '../components/pages/TutorialView.vue'
-import type { Session } from '../lib/session'
+import type { Session } from '../lib/session/session'
 import { createDevSession, DEV_SONGS, MAX_DEV_PLAYERS, ROLES, STAGES, type Role, type Stage } from './devSession'
 import { openInEditor, useAltClickToOpen } from './openSource'
 

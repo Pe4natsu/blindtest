@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { Session } from '../../lib/session'
+import type { Session } from '../../lib/session/session'
 import GameView from './GameView.vue'
 import LobbyView from './LobbyView.vue'
 import ResultsView from './ResultsView.vue'

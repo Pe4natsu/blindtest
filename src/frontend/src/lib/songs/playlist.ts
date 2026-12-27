@@ -1,7 +1,7 @@
-import { youtubePlaylistId } from './media'
+import { youtubePlaylistId } from '../videos/media'
 import type { Song } from './songs'
 import { guessAnswer } from './videoTitle'
-import { loadYouTubeApi, type YTPlayer } from './youtube'
+import { loadYouTubeApi, type YTPlayer } from '../videos/youtube'
 
 /** YouTube's player never lists more videos than this. */
 const MAX_VIDEOS = 200

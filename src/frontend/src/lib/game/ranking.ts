@@ -1,4 +1,4 @@
-import type { PlayerInfo } from './protocol'
+import type { PlayerInfo } from '../session/protocol'
 
 export interface RankedPlayer {
   player: PlayerInfo

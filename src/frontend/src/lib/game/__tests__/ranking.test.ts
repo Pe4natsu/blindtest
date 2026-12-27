@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { PlayerInfo } from '../protocol'
+import type { PlayerInfo } from '../../session/protocol'
 import { rankPlayers } from '../ranking'
 
 function player(name: string, score: number, points?: number): PlayerInfo {

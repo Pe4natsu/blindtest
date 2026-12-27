@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { PlayerInfo } from '../../lib/protocol'
+import type { PlayerInfo } from '../../lib/session/protocol'
 import AppIcon from '../atoms/AppIcon.vue'
 import BackButton from '../atoms/BackButton.vue'
 import BaseButton from '../atoms/BaseButton.vue'

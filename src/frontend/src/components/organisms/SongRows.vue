@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { PAGE_SIZES, usePagination } from '../../composables/usePagination'
-import { draftProblem, isBlank, type SongDraft } from '../../lib/songDraft'
+import { draftProblem, isBlank, type SongDraft } from '../../lib/songs/songDraft'
 import PageNav from '../molecules/PageNav.vue'
 import SongRow from '../molecules/SongRow.vue'
 import TextField from '../molecules/TextField.vue'

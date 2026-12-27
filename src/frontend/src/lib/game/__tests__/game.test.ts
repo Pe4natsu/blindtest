@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 import { HostGame } from '../game'
-import type { Song } from '../songs'
+import type { Song } from '../../songs/songs'
 
 const SONGS: Song[] = [
   { url: 'https://a/1.mp3', answers: ['Naruto'], start: 5 },

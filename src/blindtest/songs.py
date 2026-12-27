@@ -8,7 +8,7 @@ or the shorthand dict, whose keys hold the accepted answers separated by "_"::
 
     {"Naruto": "https://...", "Attack on Titan_Shingeki no Kyojin": ["https://...", "https://..."]}
 
-The web app (src/frontend/src/lib/songs.ts) accepts the same shapes.
+The web app (src/frontend/src/lib/songs/songs.ts) accepts the same shapes.
 """
 
 from __future__ import annotations

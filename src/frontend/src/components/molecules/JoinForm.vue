@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
-import { MAX_NAME_LENGTH, MAX_PASSWORD_LENGTH } from '../../lib/protocol'
-import { normalizeRoomCode } from '../../lib/session'
+import { MAX_NAME_LENGTH, MAX_PASSWORD_LENGTH } from '../../lib/session/protocol'
+import { normalizeRoomCode } from '../../lib/session/session'
 import BaseButton from '../atoms/BaseButton.vue'
 import PaperCard from './PaperCard.vue'
 import TextField from './TextField.vue'

@@ -1,7 +1,7 @@
 import { reactive, shallowRef } from 'vue'
-import { HostGame, type GameSnapshot } from './game'
+import { HostGame, type GameSnapshot } from '../game/game'
 import type { PublicState, Settings } from './protocol'
-import type { Song } from './songs'
+import type { Song } from '../songs/songs'
 
 export interface SessionView {
   /** '' in solo mode, or while the room is being opened. */

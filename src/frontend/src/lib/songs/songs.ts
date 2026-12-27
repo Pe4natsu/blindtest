@@ -1,4 +1,4 @@
-import { normalizeAnswer } from './match'
+import { normalizeAnswer } from '../game/match'
 
 export interface Song {
   /** YouTube link or direct link to an audio/video file. */

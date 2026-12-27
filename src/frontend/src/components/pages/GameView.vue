@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useCountdown } from '../../composables/useCountdown'
-import type { Session } from '../../lib/session'
+import type { Session } from '../../lib/session/session'
 import DancingGirl from '../atoms/DancingGirl.vue'
 import EqualizerBars from '../atoms/EqualizerBars.vue'
 import LevelMeter from '../atoms/LevelMeter.vue'

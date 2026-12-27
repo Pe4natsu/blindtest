@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { isCorrect } from '../../lib/match'
-import { DEFAULT_SETTINGS, MAX_ANSWER_LENGTH } from '../../lib/protocol'
+import { isCorrect } from '../../lib/game/match'
+import { DEFAULT_SETTINGS, MAX_ANSWER_LENGTH } from '../../lib/session/protocol'
 import BaseButton from '../atoms/BaseButton.vue'
 import TextField from './TextField.vue'
 
