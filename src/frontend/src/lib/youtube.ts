@@ -38,6 +38,7 @@ declare global {
   }
 }
 
+export const YT_UNSTARTED = -1
 export const YT_PLAYING = 1
 
 let apiPromise: Promise<YTNamespace> | null = null

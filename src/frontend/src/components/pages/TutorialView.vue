@@ -48,7 +48,7 @@ function handleNext(): void {
 
       <template v-if="step === 1">
         <p>A short extract of a song plays on everyone's device. The video stays hidden: which anime, game, movie or series is it from?</p>
-        <p>YouTube may show an ad first. The timer waits for the song.</p>
+        <p>YouTube may show an ad first: press its Skip button when it appears. The timer waits for the song.</p>
         <div class="stage">
           <DancingGirl class="girl" is-playing />
           <div class="listen"><EqualizerBars is-playing /></div>

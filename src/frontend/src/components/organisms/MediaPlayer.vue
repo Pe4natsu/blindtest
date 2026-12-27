@@ -1,15 +1,18 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { useAdSkip } from '../../composables/useAdSkip'
+import { AdDetector } from '../../lib/adDetector'
 import { clampStart, youtubeId } from '../../lib/media'
 import type { Playback } from '../../lib/protocol'
 import { SongDetector } from '../../lib/songDetector'
 import { YT_PLAYING, describeYouTubeError, loadYouTubeApi, type YTPlayer } from '../../lib/youtube'
+import AdPrompt from '../atoms/AdPrompt.vue'
 import AppIcon from '../atoms/AppIcon.vue'
 import BaseButton from '../atoms/BaseButton.vue'
 
 const props = defineProps<{
   playback: Playback | null
-  /** Hides the picture (but not the sound) while players are guessing. */
+  /** Hides the picture (but not the sound) while players are guessing. Ads are shown, so that they can be skipped. */
   covered: boolean
 }>()
 const emit = defineEmits<{ started: [playbackId: number] }>()
@@ -19,6 +22,8 @@ const ytHost = ref<HTMLDivElement>()
 const kind = ref<'file' | 'youtube'>('file')
 const blocked = ref(false)
 const isPlaying = ref(false)
+const isAd = ref(false)
+const { isSkipping } = useAdSkip(ytHost, isAd)
 /** The song itself has started: any ad before it is over. Also set when the song can't be played. */
 const hasStarted = ref(false)
 const error = ref<string | null>(null)
@@ -36,18 +41,22 @@ let ytReady: Promise<YTPlayer> | null = null
 const YT_MAX_RETRIES = 2
 /** An ad starts at 0: a song starting later can be told from it (see SongDetector). */
 const YT_MIN_START_S = 1
-const DETECT_INTERVAL_MS = 200
+/** Short: at the end of an ad, the song's picture must be hidden at once. */
+const DETECT_INTERVAL_MS = 50
 
 interface YouTubePlayback {
   token: number
   videoId: string
   playback: Playback
-  /** Anything (the song or an ad) has played, so autoplay is not blocked. */
+  /** The song has played, so autoplay is not blocked. */
   started: boolean
-  detector: SongDetector
+  songDetector: SongDetector
+  adDetector: AdDetector
   retries: number
 }
 let ytPending: YouTubePlayback | null = null
+/** Video whose song has played in the current player: any ad before it is over. */
+let ytPlayedId: string | null = null
 
 function stopAll(): void {
   clearTimeout(pauseTimer)
@@ -58,10 +67,12 @@ function stopAll(): void {
   ytPending = null
   blocked.value = false
   isPlaying.value = false
+  isAd.value = false
 }
 
 function markStarted(): void {
   clearInterval(detectTimer)
+  isAd.value = false
   if (hasStarted.value || !props.playback) return
   hasStarted.value = true
   if (!props.playback.reveal) emit('started', props.playback.id)
@@ -162,13 +173,30 @@ async function playYouTube(videoId: string, playback: Playback, t: number, retri
   }
   if (t !== token) return
   const start = Math.max(YT_MIN_START_S, playback.start)
-  ytPending = { token: t, videoId, playback, started: false, detector: new SongDetector(start, playback.seconds), retries }
+  ytPending = {
+    token: t,
+    videoId,
+    playback,
+    started: false,
+    songDetector: new SongDetector(start, playback.seconds),
+    adDetector: new AdDetector(),
+    retries,
+  }
   player.setVolume(volume.value)
-  loadSnippet(player, videoId, start, playback.seconds)
+  if (videoId === ytPlayedId) {
+    // Loading the video again, for a replay or the reveal, could bring another ad.
+    player.seekTo(start, true)
+    player.playVideo()
+  } else {
+    ytPlayedId = null
+    loadSnippet(player, videoId, start, playback.seconds)
+  }
+  clearInterval(detectTimer)
+  detectTimer = setInterval(detect, DETECT_INTERVAL_MS)
   // If nothing plays after a few seconds, the browser most likely blocked autoplay.
   clearTimeout(blockedTimer)
   blockedTimer = setTimeout(() => {
-    if (ytPending?.token === t && !ytPending.started && !error.value) blocked.value = true
+    if (ytPending?.token === t && !ytPending.started && !isAd.value && !error.value) blocked.value = true
   }, 4000)
 }
 
@@ -191,16 +219,19 @@ function onYouTubeState(state: number): void {
     blocked.value = false
     clearTimeout(blockedTimer)
   }
-  if (state === YT_PLAYING && !hasStarted.value) {
-    detectSong()
-    clearInterval(detectTimer)
-    detectTimer = setInterval(detectSong, DETECT_INTERVAL_MS)
-  }
+  detect()
 }
 
-function detectSong(): void {
-  if (!yt || !ytPending || !isPlaying.value) return
-  if (ytPending.detector.isSong(yt.getCurrentTime(), yt.getDuration(), Date.now())) markStarted()
+function detect(): void {
+  if (!yt || !ytPending || hasStarted.value) return
+  const position = yt.getCurrentTime()
+  isAd.value = ytPending.adDetector.isAd(yt.getPlayerState(), position, Date.now())
+  if (isAd.value) blocked.value = false
+  if (!isPlaying.value || !ytPending.songDetector.isSong(position, yt.getDuration(), Date.now())) return
+  // seekTo() cancels the endSeconds of loadSnippet().
+  if (ytPlayedId) schedulePause(ytPending.playback.seconds, token)
+  ytPlayedId = ytPending.videoId
+  markStarted()
 }
 
 function onYouTubeError(code: number): void {
@@ -209,6 +240,7 @@ function onYouTubeError(code: number): void {
   clearTimeout(blockedTimer)
   blocked.value = false
   isPlaying.value = false
+  ytPlayedId = null
   if (code === 5 && pending.retries < YT_MAX_RETRIES) {
     // Throw the player away (it can stay broken) and load the song again in a fresh one.
     yt?.destroy()
@@ -229,7 +261,7 @@ function resume(): void {
   blocked.value = false
   const t = token
   if (kind.value === 'youtube') {
-    yt?.playVideo() // the snippet still ends at its endSeconds
+    yt?.playVideo() // the snippet still ends by itself
   } else {
     videoEl.value
       ?.play()
@@ -269,17 +301,20 @@ onBeforeUnmount(() => {
         @pause="isPlaying = false"
         @error="onVideoError"
       />
-      <div v-show="kind === 'youtube'" ref="ytHost" class="yt-host" />
-      <div v-if="covered" class="cover"><slot name="cover" :is-playing="isPlaying && hasStarted" :has-started="hasStarted" /></div>
+      <div v-show="kind === 'youtube'" ref="ytHost" class="yt-host" :class="{ skippable: isAd }" />
+      <div v-if="covered && (!isAd || isSkipping)" class="cover"><slot name="cover" :is-playing="isPlaying && hasStarted" :has-started="hasStarted" /></div>
       <div v-if="blocked" class="blocked">
         <BaseButton tone="pink" size="large" @click="resume"><AppIcon name="play" />Tap to play</BaseButton>
       </div>
     </div>
     <p v-if="error" class="media-error error" role="alert">{{ error }}</p>
-    <label class="volume">
-      <AppIcon name="volume" />
-      <input v-model.number="volume" type="range" min="0" max="100" aria-label="Volume" />
-    </label>
+    <div class="controls">
+      <AdPrompt v-if="isAd" />
+      <label class="volume">
+        <AppIcon name="volume" />
+        <input v-model.number="volume" type="range" min="0" max="100" aria-label="Volume" />
+      </label>
+    </div>
   </div>
 </template>
 
@@ -301,6 +336,10 @@ video,
   border: 0;
   pointer-events: none;
 }
+.skippable,
+.skippable :deep(iframe) {
+  pointer-events: auto;
+}
 .cover,
 .blocked {
   position: absolute;
@@ -312,17 +351,24 @@ video,
   justify-content: center;
 }
 .cover {
+  pointer-events: none; /* a press on Skip must reach YouTube even when the cover is already back */
   background: var(--navy);
   color: var(--cream);
 }
 .media-error {
   margin-top: 8px;
 }
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 12px;
+}
 .volume {
   min-height: 44px;
+  margin-left: auto;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
   gap: 8px;
   color: var(--navy);
 }
