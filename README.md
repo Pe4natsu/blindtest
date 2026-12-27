@@ -68,6 +68,7 @@ The last list used is remembered by the host's browser.
 - **Save as .json** downloads the list and uses it for your games. To deploy it with the site, put the file in `src/frontend/public/songs.json`.
 - **Use this list** uses it without downloading it.
 - **Open a .json file** and **New list** start from another list.
+- **List from playlist** starts a list from a public or unlisted YouTube playlist, with one song per video (YouTube gives the first 200 at most). Each answer is guessed from the video's title, so check them and add the other accepted answers. Videos that were removed, are private or can't be embedded are skipped.
 
 > Some YouTube videos (often official music videos) don't allow being embedded in other sites and won't play. `blindtest-songs validate --online` finds them.
 

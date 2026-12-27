@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import { useSongEditor } from '../../composables/useSongEditor'
+import { loadPlaylist, type Playlist } from '../../lib/playlist'
 import { downloadSongList, fileNameFor, isBlank } from '../../lib/songDraft'
 import type { StoredSongList } from '../../lib/songStore'
 import { loadSongListFromFile } from '../../lib/songs'
 import BaseButton from '../atoms/BaseButton.vue'
 import JsonFileButton from '../molecules/JsonFileButton.vue'
 import ObiCard from '../molecules/ObiCard.vue'
+import PlaylistForm from '../molecules/PlaylistForm.vue'
 import SaveBar from '../molecules/SaveBar.vue'
 import SongRows from '../organisms/SongRows.vue'
 
@@ -21,6 +23,8 @@ const message = ref('')
 const error = ref<string | null>(null)
 /** Problems are only pointed out once the user tries to save. */
 const isChecked = ref(false)
+const isPlaylistFormOpen = ref(false)
+const isLoadingPlaylist = ref(false)
 
 const blocker = computed(() => {
   if (error.value) return error.value
@@ -53,6 +57,29 @@ async function handleFile(file: File): Promise<void> {
   } catch (err) {
     error.value = (err as Error).message
   }
+}
+
+async function handlePlaylist(url: string): Promise<void> {
+  if (!canDiscard()) return
+  reset()
+  isLoadingPlaylist.value = true
+  try {
+    const playlist = await loadPlaylist(url)
+    open({ songs: playlist.songs, source: playlist.title })
+    message.value = describePlaylist(playlist)
+    isPlaylistFormOpen.value = false
+  } catch (err) {
+    error.value = (err as Error).message
+  } finally {
+    isLoadingPlaylist.value = false
+  }
+}
+
+function describePlaylist({ skipped, isTruncated }: Playlist): string {
+  const parts = ['Answers are guessed from the video titles: check them.']
+  if (skipped) parts.push(`Skipped ${skipped} removed, private or non-embeddable ${skipped === 1 ? 'video' : 'videos'}.`)
+  if (isTruncated) parts.push('YouTube only lists the first 200 videos.')
+  return parts.join(' ')
 }
 
 async function handleAdd(): Promise<void> {
@@ -105,11 +132,24 @@ function handleClose(): void {
       <p class="summary">{{ drafts.length }} {{ drafts.length === 1 ? 'song' : 'songs' }} from {{ source || 'a new list' }}</p>
     </div>
     <div class="row">
-      <JsonFileButton @pick="handleFile">Open a .json file</JsonFileButton>
-      <BaseButton size="small" @click="handleNew">New list</BaseButton>
+      <JsonFileButton :disabled="isLoadingPlaylist" @pick="handleFile">Open a .json file</JsonFileButton>
+      <BaseButton
+        size="small"
+        :disabled="isLoadingPlaylist"
+        :aria-expanded="isPlaylistFormOpen"
+        @click="isPlaylistFormOpen = !isPlaylistFormOpen"
+      >
+        List from playlist
+      </BaseButton>
+      <BaseButton size="small" :disabled="isLoadingPlaylist" @click="handleNew">New list</BaseButton>
     </div>
-    <SongRows ref="rows" :drafts="drafts" :show-problems="isChecked" @remove="remove" />
-    <div class="row"><BaseButton tone="pink" @click="handleAdd">Add a song</BaseButton></div>
+    <PlaylistForm v-if="isPlaylistFormOpen" :is-loading="isLoadingPlaylist" @submit="handlePlaylist" />
+    <!-- The songs are about to be replaced: edits made meanwhile would be lost. -->
+    <p v-if="isLoadingPlaylist" role="status">Reading the playlist…</p>
+    <template v-else>
+      <SongRows ref="rows" :drafts="drafts" :show-problems="isChecked" @remove="remove" />
+      <div class="row"><BaseButton tone="pink" @click="handleAdd">Add a song</BaseButton></div>
+    </template>
 
     <SaveBar
       :error="blocker"

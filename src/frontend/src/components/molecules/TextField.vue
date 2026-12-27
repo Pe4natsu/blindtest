@@ -7,7 +7,7 @@ const model = defineModel<string>({ required: true })
 
 const id = useId()
 const input = useTemplateRef<HTMLInputElement>('input')
-defineExpose({ select: () => input.value?.select() })
+defineExpose({ select: () => input.value?.select(), focus: () => input.value?.focus() })
 </script>
 
 <template>
