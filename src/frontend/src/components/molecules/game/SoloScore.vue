@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import type { PublicState } from '../../lib/session/protocol'
-import PaperCard from './PaperCard.vue'
+import type { PublicState } from '../../../lib/session/protocol'
+import PaperCard from '../common/PaperCard.vue'
 
 defineProps<{ state: PublicState }>()
 </script>

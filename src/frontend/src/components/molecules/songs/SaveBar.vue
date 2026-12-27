@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import BackButton from '../atoms/BackButton.vue'
-import BaseButton from '../atoms/BaseButton.vue'
+import BackButton from '../../atoms/BackButton.vue'
+import BaseButton from '../../atoms/BaseButton.vue'
 
 defineProps<{ error: string | null; removed: string | null; status: string }>()
 const emit = defineEmits<{ undo: []; save: []; use: []; close: [] }>()

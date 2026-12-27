@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { PAGE_SIZES } from '../../composables/usePagination'
-import AppIcon from '../atoms/AppIcon.vue'
-import BaseButton from '../atoms/BaseButton.vue'
+import { PAGE_SIZES } from '../../../composables/usePagination'
+import AppIcon from '../../atoms/AppIcon.vue'
+import BaseButton from '../../atoms/BaseButton.vue'
 
 /** `label` tells two of these apart when they are on the same page. */
 defineProps<{ pageCount: number; label: string }>()

@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { nextTick, ref, useTemplateRef, watch } from 'vue'
 import BackButton from '../atoms/BackButton.vue'
-import HostForm from '../molecules/HostForm.vue'
-import JoinForm from '../molecules/JoinForm.vue'
-import MenuButton from '../molecules/MenuButton.vue'
+import HostForm from '../molecules/home/HostForm.vue'
+import JoinForm from '../molecules/home/JoinForm.vue'
+import MenuButton from '../molecules/home/MenuButton.vue'
 import HomeCover from '../organisms/HomeCover.vue'
 
 type Step = 'menu' | 'multiplayer' | 'host' | 'join'

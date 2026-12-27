@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { PublicState } from '../../lib/session/protocol'
-import type { LocalSession } from '../../lib/session/localSession'
-import AppIcon from '../atoms/AppIcon.vue'
-import BaseButton from '../atoms/BaseButton.vue'
+import type { PublicState } from '../../../lib/session/protocol'
+import type { LocalSession } from '../../../lib/session/localSession'
+import AppIcon from '../../atoms/AppIcon.vue'
+import BaseButton from '../../atoms/BaseButton.vue'
 
 const props = defineProps<{ host: LocalSession; state: PublicState }>()
 

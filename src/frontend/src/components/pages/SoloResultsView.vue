@@ -5,7 +5,7 @@ import { MAX_POINTS } from '../../lib/session/protocol'
 import type { SoloSession } from '../../lib/session/soloSession'
 import BackButton from '../atoms/BackButton.vue'
 import BaseButton from '../atoms/BaseButton.vue'
-import ObiCard from '../molecules/ObiCard.vue'
+import ObiCard from '../molecules/common/ObiCard.vue'
 
 const props = defineProps<{ session: SoloSession }>()
 

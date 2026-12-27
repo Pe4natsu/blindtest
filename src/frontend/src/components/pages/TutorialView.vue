@@ -6,8 +6,8 @@ import BackButton from '../atoms/BackButton.vue'
 import BaseButton from '../atoms/BaseButton.vue'
 import DancingGirl from '../atoms/DancingGirl.vue'
 import EqualizerBars from '../atoms/EqualizerBars.vue'
-import ObiCard from '../molecules/ObiCard.vue'
-import PracticeAnswer from '../molecules/PracticeAnswer.vue'
+import ObiCard from '../molecules/common/ObiCard.vue'
+import PracticeAnswer from '../molecules/game/PracticeAnswer.vue'
 import TrackList from '../organisms/TrackList.vue'
 
 const emit = defineEmits<{ close: [] }>()

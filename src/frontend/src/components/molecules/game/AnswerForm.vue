@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useId, useTemplateRef, watch } from 'vue'
-import { MAX_ANSWER_LENGTH } from '../../lib/session/protocol'
-import type { Session } from '../../lib/session/session'
-import BaseButton from '../atoms/BaseButton.vue'
+import { MAX_ANSWER_LENGTH } from '../../../lib/session/protocol'
+import type { Session } from '../../../lib/session/session'
+import BaseButton from '../../atoms/BaseButton.vue'
 
 const props = defineProps<{ session: Session; remainingMs: number | null }>()
 

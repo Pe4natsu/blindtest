@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import AppIcon, { type IconName } from '../atoms/AppIcon.vue'
+import AppIcon, { type IconName } from '../../atoms/AppIcon.vue'
 
 defineProps<{ icon: IconName; title: string; hint: string; tone: 'pink' | 'navy' | 'paper' }>()
 </script>

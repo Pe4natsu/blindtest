@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { MAX_PASSWORD_LENGTH } from '../../lib/session/protocol'
-import BackButton from '../atoms/BackButton.vue'
-import BaseButton from '../atoms/BaseButton.vue'
+import { MAX_PASSWORD_LENGTH } from '../../../lib/session/protocol'
+import BackButton from '../../atoms/BackButton.vue'
+import BaseButton from '../../atoms/BaseButton.vue'
 import PaperCard from './PaperCard.vue'
 import TextField from './TextField.vue'
 

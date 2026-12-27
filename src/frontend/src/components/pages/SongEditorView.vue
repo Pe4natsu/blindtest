@@ -6,10 +6,10 @@ import { downloadSongList, fileNameFor, isBlank } from '../../lib/songs/songDraf
 import type { StoredSongList } from '../../lib/songs/songStore'
 import { loadSongListFromFile } from '../../lib/songs/songs'
 import BaseButton from '../atoms/BaseButton.vue'
-import JsonFileButton from '../molecules/JsonFileButton.vue'
-import ObiCard from '../molecules/ObiCard.vue'
-import PlaylistForm from '../molecules/PlaylistForm.vue'
-import SaveBar from '../molecules/SaveBar.vue'
+import JsonFileButton from '../molecules/songs/JsonFileButton.vue'
+import ObiCard from '../molecules/common/ObiCard.vue'
+import PlaylistForm from '../molecules/songs/PlaylistForm.vue'
+import SaveBar from '../molecules/songs/SaveBar.vue'
 import SongRows from '../organisms/SongRows.vue'
 
 const props = defineProps<{ list: StoredSongList }>()

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useTemplateRef } from 'vue'
-import BaseButton from '../atoms/BaseButton.vue'
+import BaseButton from '../../atoms/BaseButton.vue'
 
 defineOptions({ inheritAttrs: false })
 const emit = defineEmits<{ pick: [file: File] }>()

@@ -7,8 +7,8 @@ import { rankPlayers } from '../../lib/game/ranking'
 import type { Session } from '../../lib/session/session'
 import BackButton from '../atoms/BackButton.vue'
 import BaseButton from '../atoms/BaseButton.vue'
-import ObiCard from '../molecules/ObiCard.vue'
-import PaperCard from '../molecules/PaperCard.vue'
+import ObiCard from '../molecules/common/ObiCard.vue'
+import PaperCard from '../molecules/common/PaperCard.vue'
 import RankingChart from '../organisms/RankingChart.vue'
 
 const props = defineProps<{ session: Session }>()

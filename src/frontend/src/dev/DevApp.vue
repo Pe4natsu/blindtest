@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, reactive, shallowRef, watch } from 'vue'
-import ErrorBanner from '../components/molecules/ErrorBanner.vue'
+import ErrorBanner from '../components/molecules/common/ErrorBanner.vue'
 import AppHeader from '../components/organisms/AppHeader.vue'
 import HomeView from '../components/pages/HomeView.vue'
 import SessionView from '../components/pages/SessionView.vue'
@@ -17,7 +17,7 @@ const SCREENS = {
   lobby: { label: 'Lobby', file: 'components/pages/LobbyView.vue' },
   game: { label: 'Game', file: 'components/pages/GameView.vue' },
   results: { label: 'Results', file: 'components/pages/ResultsView.vue' },
-  error: { label: 'Error', file: 'components/molecules/ErrorBanner.vue' },
+  error: { label: 'Error', file: 'components/molecules/common/ErrorBanner.vue' },
 } as const
 type Screen = keyof typeof SCREENS
 

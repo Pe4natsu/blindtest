@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref, useTemplateRef } from 'vue'
-import BaseButton from '../atoms/BaseButton.vue'
-import TextField from './TextField.vue'
+import BaseButton from '../../atoms/BaseButton.vue'
+import TextField from '../common/TextField.vue'
 
 defineProps<{ isLoading: boolean }>()
 const emit = defineEmits<{ submit: [url: string] }>()

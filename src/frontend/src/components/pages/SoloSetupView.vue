@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import type { SoloSession } from '../../lib/session/soloSession'
 import AppIcon from '../atoms/AppIcon.vue'
 import BaseButton from '../atoms/BaseButton.vue'
-import ObiCard from '../molecules/ObiCard.vue'
+import ObiCard from '../molecules/common/ObiCard.vue'
 import SettingsPanel from '../organisms/SettingsPanel.vue'
 import SongListPanel from '../organisms/SongListPanel.vue'
 
