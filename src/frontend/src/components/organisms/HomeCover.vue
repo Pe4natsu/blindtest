@@ -121,7 +121,8 @@ p {
   }
 
   .reference {
-    display: none;
+    font-size: 0.65rem;
+    letter-spacing: 0;
   }
 
   .sticker {
@@ -143,6 +144,35 @@ p {
 
   p {
     font-size: 0.8rem;
+  }
+}
+
+/* No room for the cover next to the menu: only the version stays. */
+@media (max-width: 640px) and (max-height: 600px),
+(min-width: 520px) and (max-height: 380px) {
+  .cover {
+    border: 0;
+    box-shadow: none;
+  }
+
+  img,
+  .word,
+  .sticker,
+  .words {
+    display: none;
+  }
+
+  .band {
+    position: static;
+    width: auto;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+
+  .reference {
+    padding: 2px 8px;
+    background: var(--cream);
   }
 }
 </style>

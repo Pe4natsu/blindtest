@@ -81,7 +81,7 @@ watch(step, async () => {
     gap: 14px;
   }
 }
-/* The cover goes above the menu, or away when the menu would not fit below it. */
+/* The cover goes above the menu, or shrinks to the version below it when both would not fit. */
 @media (max-width: 640px) {
   .home {
     grid-template-columns: minmax(0, 1fr);
@@ -89,7 +89,7 @@ watch(step, async () => {
 }
 @media (max-width: 640px) and (max-height: 600px) {
   .art {
-    display: none;
+    order: 1;
   }
   .panel {
     gap: 8px;
@@ -101,7 +101,7 @@ watch(step, async () => {
     grid-template-columns: minmax(0, 1fr);
   }
   .art {
-    display: none;
+    order: 1;
   }
   .menu {
     display: grid;
