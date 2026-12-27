@@ -4,7 +4,7 @@ import type { ClientSession, HostSession, Session, SessionView } from '../lib/se
 import type { SoloSession } from '../lib/session/soloSession'
 import type { Song } from '../lib/songs/songs'
 
-export const STAGES = ['Not played yet', 'Waiting for the song', 'Guessing', 'Wrong answer', 'Found', 'Gave up', "Time's up", 'Revealed'] as const
+export const STAGES = ['Not played yet', 'Waiting for the song', 'Guessing', 'Timer paused', 'Wrong answer', 'Found', 'Gave up', "Time's up", 'Revealed'] as const
 export type Stage = (typeof STAGES)[number]
 
 export const ROLES = ['host', 'player', 'solo'] as const
@@ -127,6 +127,11 @@ export function createDevSession({ phase, role, stage, playerCount }: DevOptions
     now += 4200
     ids.filter((id) => id !== myId).forEach((id, i) => i < 2 && game.submit(id, i === 0 ? answer() : 'no idea'))
     now += 7800
+    if (stage === 'Timer paused') {
+      const { id } = game.publicState().playback!
+      game.songStarted(myId, id)
+      game.songLoading(myId, id, true)
+    }
     if (stage === 'Wrong answer') game.submit(myId, 'no idea')
     if (stage === 'Found' || stage === 'Revealed') game.submit(myId, answer())
     if (stage === 'Gave up') game.giveUp(myId)
@@ -142,7 +147,7 @@ export function createDevSession({ phase, role, stage, playerCount }: DevOptions
   }
 
   const giveUp = act(() => game.giveUp(myId))
-  const player: Pick<ClientSession, keyof ClientSession> = { role: 'player', view, submit, giveUp, songStarted: () => {}, leave: () => {} }
+  const player: Pick<ClientSession, keyof ClientSession> = { role: 'player', view, submit, giveUp, songStarted: () => {}, songLoading: () => {}, leave: () => {} }
   const solo: Pick<SoloSession, keyof SoloSession> = {
     role: 'solo',
     view,
@@ -151,6 +156,7 @@ export function createDevSession({ phase, role, stage, playerCount }: DevOptions
     songSource,
     submit,
     songStarted: () => {},
+    songLoading: () => {},
     leave: () => {},
     sync,
     setSongs,

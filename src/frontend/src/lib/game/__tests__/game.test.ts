@@ -257,6 +257,81 @@ describe('HostGame', () => {
     expect(game.publicState().guessRemainingMs).toBe(30_000)
   })
 
+  describe('when a song stops to load', () => {
+    const load = (id: string, isLoading: boolean) => game.songLoading(id, game.publicState().playback!.id, isLoading)
+
+    beforeEach(() => {
+      game.start()
+      playForAll()
+      time += 9000
+    })
+
+    it('pauses the timer for everyone until it goes on', () => {
+      expect(load('p1', true)).toBe(true)
+      time += 5000
+      expect(game.publicState()).toMatchObject({ guessRemainingMs: 21_000, isTimerPaused: true })
+      expect(game.pauseLeftMs(20_000)).toBe(15_000)
+      expect(load('host', true)).toBe(false)
+      expect(load('p1', false)).toBe(false) // the host's is still loading
+      time += 1000
+      expect(load('host', false)).toBe(true)
+      expect(game.publicState()).toMatchObject({ guessRemainingMs: 21_000, isTimerPaused: false })
+      time += 500
+      expect(game.submit('p1', rightAnswer())).toBe('correct')
+      expect(alice()).toMatchObject({ points: 3, foundAfterMs: 9500 })
+    })
+
+    it('adds the pauses of a song up, and stops pausing past the limit', () => {
+      load('p1', true)
+      time += 12_000
+      load('p1', false)
+      load('p1', true)
+      expect(game.pauseLeftMs(20_000)).toBe(8000)
+      game.endPause()
+      expect(load('p1', false)).toBe(false)
+      expect(load('p1', true)).toBe(false)
+      time += 1000
+      expect(game.publicState()).toMatchObject({ guessRemainingMs: 20_000, isTimerPaused: false })
+
+      game.reveal()
+      game.next()
+      playForAll()
+      expect(load('p1', true)).toBe(true)
+    })
+
+    it.each([
+      ['finds it', () => game.submit('p1', rightAnswer())],
+      ['gives up', () => game.giveUp('p1')],
+      ['leaves', () => game.disconnect('p1')],
+      ['gets a replay', () => game.play()],
+      ['hears the song again', () => hear('p1')],
+    ])('no longer waits for a player who %s', (_, act) => {
+      load('p1', true)
+      time += 3000
+      act()
+      expect(game.publicState()).toMatchObject({ guessRemainingMs: 21_000, isTimerPaused: false })
+      time += 1000
+      expect(game.publicState().guessRemainingMs).toBe(20_000)
+    })
+
+    it('ignores another playback, a player who never heard the song, and the end of the time', () => {
+      expect(game.songLoading('p1', 99, true)).toBe(false)
+      game.join('p2', 'Bob')
+      expect(load('p2', true)).toBe(false)
+      time += 21_000
+      expect(load('p1', true)).toBe(false)
+      expect(game.publicState()).toMatchObject({ guessRemainingMs: 0, isEveryoneDone: true })
+    })
+
+    it('stays paused over a refresh of the host', () => {
+      load('host', true)
+      const again = new HostGame('host', 'Host', () => time)
+      again.restore(game.snapshot())
+      time += 2000
+      expect(again.publicState()).toMatchObject({ guessRemainingMs: 21_000, isTimerPaused: true })
+    })
+  })
+
   it('keeps disconnected players during a game so they can rejoin', () => {
     game.start()
     playForAll()
