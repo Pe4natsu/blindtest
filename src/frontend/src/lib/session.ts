@@ -194,6 +194,11 @@ export class HostSession extends LocalSession {
       if (result === 'ignored') return
       this.send(conn, { t: 'result', correct: result === 'correct' })
       this.sync()
+    } else if (msg.t === 'giveUp') {
+      const id = this.players.get(conn)
+      if (!id) return
+      this.game.giveUp(id)
+      this.sync()
     } else if (msg.t === 'playing') {
       const id = this.players.get(conn)
       if (id) this.markStarted(id, msg.id)
@@ -282,6 +287,12 @@ export class HostSession extends LocalSession {
       tickets: [...this.tickets],
       game: this.game.snapshot(),
     })
+  }
+
+  /** The host is a player too. */
+  giveUp(): void {
+    this.game.giveUp(this.view.myId)
+    this.sync()
   }
 
   /** Applies to the next people who join; players already in the room stay. */
@@ -461,6 +472,10 @@ export class ClientSession implements BaseSession {
 
   submit(text: string): void {
     if (this.conn?.open) this.conn.send({ t: 'answer', text } satisfies ClientMessage)
+  }
+
+  giveUp(): void {
+    if (this.conn?.open) this.conn.send({ t: 'giveUp' } satisfies ClientMessage)
   }
 
   songStarted(playbackId: number): void {

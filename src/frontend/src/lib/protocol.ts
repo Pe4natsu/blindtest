@@ -1,7 +1,7 @@
 /** Messages exchanged between the host's browser and the players' browsers over PeerJS. */
 
 export type Phase = 'lobby' | 'round' | 'revealed' | 'ended'
-export type PlayerStatus = 'idle' | 'found' | 'wrong'
+export type PlayerStatus = 'idle' | 'found' | 'wrong' | 'gaveUp'
 
 export interface PlayerInfo {
   id: string
@@ -60,6 +60,8 @@ export interface PublicState {
   playback: Playback | null
   /** Guessing time left when the state was sent; null until the song has started for everyone. */
   guessRemainingMs: number | null
+  /** Nobody can answer the current song any more: every connected player found it, gave up or ran out of time. */
+  isEveryoneDone: boolean
   /** Accepted answers of the current song, only once it is revealed. */
   revealedAnswers: string[] | null
   /** The room asks for a password to join (the password itself is never sent). */
@@ -80,6 +82,7 @@ export type HostMessage =
 export type ClientMessage =
   | { t: 'join'; clientId: string; name: string; password: string; ticket: string }
   | { t: 'answer'; text: string }
+  | { t: 'giveUp' }
   /** The song of playback `id` has started here: any ad before it is over. */
   | { t: 'playing'; id: number }
   | { t: 'ping' }
@@ -101,6 +104,7 @@ export function parseClientMessage(raw: unknown): ClientMessage | null {
   if (msg.t === 'answer' && typeof msg.text === 'string') {
     return { t: 'answer', text: msg.text.slice(0, MAX_ANSWER_LENGTH) }
   }
+  if (msg.t === 'giveUp') return { t: 'giveUp' }
   if (msg.t === 'playing' && typeof msg.id === 'number') return { t: 'playing', id: msg.id }
   if (msg.t === 'ping') return { t: 'ping' }
   return null

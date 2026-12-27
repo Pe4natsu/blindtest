@@ -182,6 +182,50 @@ describe('HostGame', () => {
     expect(game.publicState()).toMatchObject({ phase: 'ended', totalRounds: 1 })
   })
 
+  it('is done with a song once every connected player found it or gave up', () => {
+    const isDone = () => game.publicState().isEveryoneDone
+    game.join('p2', 'Bob')
+    game.start()
+    game.giveUp('p1') // ignored: the song has not been played yet
+    expect(alice().status).toBe('idle')
+    expect(isDone()).toBe(false)
+
+    playForAll()
+    hear('p2')
+    game.submit('p1', rightAnswer())
+    game.giveUp('p1') // ignored: already found
+    expect(alice().status).toBe('found')
+    game.submit('host', 'Bleach')
+    game.giveUp('host')
+    expect(game.submit('host', rightAnswer())).toBe('ignored')
+    expect(isDone()).toBe(false)
+    game.disconnect('p2')
+    expect(isDone()).toBe(true)
+
+    game.reveal()
+    expect(isDone()).toBe(false)
+    game.next()
+    expect(game.publicState().players.map((p) => p.status)).toEqual(['idle', 'idle', 'idle'])
+    expect(isDone()).toBe(false)
+  })
+
+  it('is done with a song when the time is up', () => {
+    game.start()
+    playForAll()
+    time += 29_000
+    expect(game.publicState().isEveryoneDone).toBe(false)
+    time += 1000
+    expect(game.publicState().isEveryoneDone).toBe(true)
+  })
+
+  it('does not wait for the song of a player who gave up', () => {
+    game.start()
+    game.play()
+    hear('host')
+    game.giveUp('p1')
+    expect(game.publicState().guessRemainingMs).toBe(30_000)
+  })
+
   it('keeps disconnected players during a game so they can rejoin', () => {
     game.start()
     playForAll()

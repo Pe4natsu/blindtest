@@ -3,16 +3,22 @@ import type { PlayerInfo } from '../../lib/protocol'
 import AppIcon from '../atoms/AppIcon.vue'
 import PaperCard from '../molecules/PaperCard.vue'
 
-const props = defineProps<{ players: PlayerInfo[]; myId: string; showScores?: boolean }>()
+const props = defineProps<{ players: PlayerInfo[]; myId: string; showScores?: boolean; isTimeUp?: boolean }>()
 
 function role(player: PlayerInfo): string {
   if (player.isHost) return player.id === props.myId ? 'Host, you' : 'Host'
   return player.id === props.myId ? 'You' : ''
 }
 
+function isOutOfTime(player: PlayerInfo): boolean {
+  return !!props.isTimeUp && (player.status === 'idle' || player.status === 'wrong')
+}
+
 function roundStatus(player: PlayerInfo): string {
   if (!player.connected) return 'Offline'
+  if (isOutOfTime(player)) return "Time's up"
   if (player.status === 'wrong') return 'Not found'
+  if (player.status === 'gaveUp') return 'Gave up'
   if (player.status !== 'found') return ''
   if (player.foundAfterMs === undefined) return 'Found it'
   return `Found in ${(player.foundAfterMs / 1000).toFixed(1)} s`
@@ -36,7 +42,7 @@ function roundStatus(player: PlayerInfo): string {
         <span v-else class="label">{{ role(player) || 'Joined' }}</span>
         <span v-if="showScores && (roundStatus(player) || role(player))" class="details">
           <span v-if="role(player)">{{ role(player) }}</span>
-          <span v-if="roundStatus(player)" class="status" :class="player.connected && player.status">
+          <span v-if="roundStatus(player)" class="status" :class="player.connected && (isOutOfTime(player) ? 'out' : player.status)">
             {{ roundStatus(player) }}
           </span>
         </span>
@@ -123,11 +129,18 @@ ol {
   color: var(--ink);
 }
 .status.found,
-.status.wrong {
+.status.wrong,
+.status.gaveUp,
+.status.out {
   padding: 1px 6px;
 }
 .status.found {
   background: var(--green);
+}
+.status.gaveUp,
+.status.out {
+  background: var(--ink);
+  color: var(--cream);
 }
 .status.wrong {
   background: var(--red);

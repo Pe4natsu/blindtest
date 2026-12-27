@@ -4,7 +4,7 @@ import type { ClientSession, HostSession, Session, SessionView } from '../lib/se
 import type { SoloSession } from '../lib/soloSession'
 import type { Song } from '../lib/songs'
 
-export const STAGES = ['Not played yet', 'Waiting for the song', 'Guessing', 'Wrong answer', 'Found', "Time's up", 'Revealed'] as const
+export const STAGES = ['Not played yet', 'Waiting for the song', 'Guessing', 'Wrong answer', 'Found', 'Gave up', "Time's up", 'Revealed'] as const
 export type Stage = (typeof STAGES)[number]
 
 export const ROLES = ['host', 'player', 'solo'] as const
@@ -129,8 +129,9 @@ export function createDevSession({ phase, role, stage, playerCount }: DevOptions
     now += 7800
     if (stage === 'Wrong answer') game.submit(myId, 'no idea')
     if (stage === 'Found' || stage === 'Revealed') game.submit(myId, answer())
+    if (stage === 'Gave up') game.giveUp(myId)
     if (stage === "Time's up") now += 60000
-    if (stage === 'Revealed' || (isSolo && (stage === 'Found' || stage === "Time's up"))) game.reveal()
+    if (stage === 'Revealed' || (isSolo && ['Found', 'Gave up', "Time's up"].includes(stage))) game.reveal()
   }
 
   function act<A extends unknown[]>(action: (...args: A) => unknown): (...args: A) => void {
@@ -140,7 +141,8 @@ export function createDevSession({ phase, role, stage, playerCount }: DevOptions
     }
   }
 
-  const player: Pick<ClientSession, keyof ClientSession> = { role: 'player', view, submit, songStarted: () => {}, leave: () => {} }
+  const giveUp = act(() => game.giveUp(myId))
+  const player: Pick<ClientSession, keyof ClientSession> = { role: 'player', view, submit, giveUp, songStarted: () => {}, leave: () => {} }
   const solo: Pick<SoloSession, keyof SoloSession> = {
     role: 'solo',
     view,
@@ -169,6 +171,7 @@ export function createDevSession({ phase, role, stage, playerCount }: DevOptions
     password,
     passwordHash: shallowRef(null),
     connectedPlayers: 0,
+    giveUp,
     suspend: () => {},
     setPassword: act((value: string) => (password.value = value.trim())),
   }

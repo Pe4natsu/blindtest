@@ -24,6 +24,11 @@ interface Round {
   start: number
 }
 
+/** The player has nothing left to do for the current song. */
+function isDone(player: PlayerInfo): boolean {
+  return player.status === 'found' || player.status === 'gaveUp'
+}
+
 /** The whole game as plain data, to carry it over a refresh of the host's page. */
 export interface GameSnapshot {
   settings: Settings
@@ -238,7 +243,7 @@ export class HostGame {
   submit(playerId: string, text: string): SubmitResult {
     const player = this.players.get(playerId)
     if (!player || this.phase !== 'round' || this.playedAt === null) return 'ignored'
-    if (player.status === 'found' || !text.trim()) return 'ignored'
+    if (isDone(player) || !text.trim()) return 'ignored'
     const now = this.clock()
     const isOver = this.guessStartedAt !== null && now - this.guessStartedAt > this.settings.guessSeconds * 1000 + LATE_ANSWER_GRACE_MS
     if (isOver) return 'ignored'
@@ -254,6 +259,14 @@ export class HostGame {
     return 'wrong'
   }
 
+  /** The player stops guessing the current song. */
+  giveUp(playerId: string): void {
+    const player = this.players.get(playerId)
+    if (!player || this.phase !== 'round' || this.playedAt === null || isDone(player)) return
+    player.status = 'gaveUp'
+    this.startTimerIfAllHear()
+  }
+
   publicState(): GameState {
     const inGame = this.phase !== 'lobby'
     return {
@@ -264,6 +277,7 @@ export class HostGame {
       settings: { ...this.settings },
       playback: this.playback ? { ...this.playback } : null,
       guessRemainingMs: this.phase === 'round' ? this.remainingMs() : null,
+      isEveryoneDone: this.isEveryoneDone,
       revealedAnswers: this.phase === 'revealed' ? this.rounds[this.roundIndex].song.answers.slice() : null,
     }
   }
@@ -292,13 +306,18 @@ export class HostGame {
     for (const player of players) this.disconnect(player.id)
   }
 
+  private get isEveryoneDone(): boolean {
+    if (this.phase !== 'round' || this.playedAt === null) return false
+    return this.remainingMs() === 0 || [...this.players.values()].every((p) => !p.connected || isDone(p))
+  }
+
   private get isWaitingForSong(): boolean {
     return this.phase === 'round' && this.playedAt !== null && this.guessStartedAt === null
   }
 
   private startTimerIfAllHear(): boolean {
-    const isWaiting = this.isWaitingForSong
-    if (!isWaiting || [...this.players.values()].some((p) => p.connected && !(p.id in this.startedAt))) return false
+    const isHeldBack = (p: PlayerInfo) => p.connected && !isDone(p) && !(p.id in this.startedAt)
+    if (!this.isWaitingForSong || [...this.players.values()].some(isHeldBack)) return false
     this.startTimer()
     return true
   }
