@@ -72,7 +72,7 @@ describe('HostGame', () => {
     game.submit('p1', rightAnswer())
     game.end()
     expect(game.publicState()).toMatchObject({ phase: 'ended', totalRounds: 1, playback: null, guessRemainingMs: null })
-    expect(alice().score).toBe(1)
+    expect(alice().score).toBe(3)
 
     game.start()
     playForAll()
@@ -91,9 +91,9 @@ describe('HostGame', () => {
 
     game = new HostGame('host', 'Host', () => time)
     game.restore(snapshot)
-    expect(alice()).toMatchObject({ score: 1, status: 'found', connected: false })
+    expect(alice()).toMatchObject({ score: 3, status: 'found', connected: false })
     expect(game.publicState()).toMatchObject({ phase: 'round', round: 1, totalRounds: 2, guessRemainingMs: 25_000 })
-    expect(game.join('p1', 'Alice')).toMatchObject({ score: 1, connected: true })
+    expect(game.join('p1', 'Alice')).toMatchObject({ score: 3, connected: true })
     game.reveal()
     game.next()
     expect(game.publicState()).toMatchObject({ phase: 'round', round: 2 })
@@ -117,7 +117,7 @@ describe('HostGame', () => {
     expect(alice().status).toBe('wrong')
     expect(game.submit('p1', rightAnswer().toLowerCase())).toBe('correct')
     expect(game.submit('p1', rightAnswer())).toBe('ignored')
-    expect(alice()).toMatchObject({ score: 1, status: 'found', foundAfterMs: 2000 })
+    expect(alice()).toMatchObject({ score: 3, status: 'found', foundAfterMs: 2000 })
   })
 
   it('rejects answers after the timer, with a small grace period', () => {
@@ -137,6 +137,37 @@ describe('HostGame', () => {
     playForAll()
     expect(game.publicState().guessRemainingMs).toBe(20_000)
     expect(game.publicState().playback!.id).toBe(2)
+  })
+
+  it.each([
+    [0, 3],
+    [9_999, 3],
+    [10_000, 2],
+    [19_999, 2],
+    [20_000, 1],
+    [30_000, 1],
+    [31_000, 1], // the grace period
+  ])('gives points by thirds of the timer: after %i ms, %i', (elapsed, points) => {
+    game.start()
+    playForAll()
+    time += elapsed
+    game.submit('p1', rightAnswer())
+    expect(alice()).toMatchObject({ points, score: points, foundCount: 1 })
+  })
+
+  it('adds up the points of each song', () => {
+    game.start()
+    playForAll()
+    time += 25_000
+    game.submit('p1', rightAnswer())
+    game.reveal()
+    game.next()
+    expect(alice().points).toBeUndefined()
+    playForAll()
+    game.submit('p1', rightAnswer())
+    expect(alice()).toMatchObject({ points: 3, score: 4, foundCount: 2 })
+    game.start()
+    expect(alice()).toMatchObject({ score: 0, foundCount: 0 })
   })
 
   it('starts the timer once the song plays for everyone', () => {
@@ -233,7 +264,7 @@ describe('HostGame', () => {
     game.disconnect('p1')
     expect(alice().connected).toBe(false)
     game.join('p1', 'Alice again')
-    expect(alice()).toMatchObject({ connected: true, score: 1, name: 'Alice again' })
+    expect(alice()).toMatchObject({ connected: true, score: 3, name: 'Alice again' })
   })
 
   it('removes players who leave the lobby', () => {

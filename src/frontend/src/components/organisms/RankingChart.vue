@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { plural } from '../../lib/plural'
 import type { RankedPlayer } from '../../lib/ranking'
 import AppIcon, { type IconName } from '../atoms/AppIcon.vue'
 import ChartDisc from '../atoms/ChartDisc.vue'
@@ -23,7 +24,10 @@ function arrow(moved: number): IconName {
         <span v-if="!player.connected" class="label">Offline</span>
       </span>
       <span class="move"><AppIcon :name="arrow(moved)" /><span class="direction">{{ arrow(moved) }}</span>{{ Math.abs(moved) || '' }}</span>
-      <span class="score" :aria-label="`Score: ${player.score}`">{{ player.score }}</span>
+      <span class="result">
+        <span class="score">{{ plural(player.score, 'pt') }}</span>
+        <span class="count">{{ plural(player.foundCount, 'song') }} found</span>
+      </span>
     </li>
   </ol>
 </template>
@@ -76,12 +80,20 @@ ol {
   font-size: 0.8rem;
   color: var(--navy);
 }
-.score {
-  min-width: 28px;
+.result {
+  min-width: 112px;
+  display: flex;
+  flex-direction: column;
   text-align: right;
   font-family: var(--font-mono);
+}
+.score {
   font-size: 1.6rem;
   font-weight: 500;
+  line-height: 1.2;
+}
+.count {
+  font-size: 0.8rem;
 }
 
 @media (max-width: 640px) {
@@ -102,6 +114,15 @@ ol {
   .move {
     min-width: 0;
     gap: 3px;
+  }
+  .result {
+    min-width: 76px;
+  }
+  .score {
+    font-size: 1.25rem;
+  }
+  .count {
+    font-size: 0.7rem;
   }
   /* The arrow is enough; the word stays for screen readers. */
   .direction {

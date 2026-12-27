@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import cover from '../../assets/bg-ai.png'
+import { plural } from '../../lib/plural'
+import { MAX_POINTS } from '../../lib/protocol'
 import { rankPlayers } from '../../lib/ranking'
 import type { Session } from '../../lib/session'
 import BackButton from '../atoms/BackButton.vue'
@@ -15,7 +17,7 @@ const state = computed(() => props.session.view.state!)
 const host = computed(() => (props.session.role === 'host' ? props.session : null))
 const ranking = computed(() => rankPlayers(state.value.players))
 const bestScore = computed(() => ranking.value[0].player.score)
-const winners = computed(() => ranking.value.filter((r) => r.rank === 1).map((r) => r.player.name))
+const winners = computed(() => ranking.value.filter((r) => r.rank === 1).map((r) => r.player))
 </script>
 
 <template>
@@ -38,8 +40,9 @@ const winners = computed(() => ranking.value.filter((r) => r.rank === 1).map((r)
       <PaperCard class="winner">
         <img :src="cover" alt="" />
         <span class="label">Number one</span>
-        <h2 class="title big">{{ winners.join(' & ') }}</h2>
-        <p>Found {{ bestScore }} out of {{ state.totalRounds }}.</p>
+        <h2 class="title big">{{ winners.map((p) => p.name).join(' & ') }}</h2>
+        <p>{{ plural(bestScore, 'point') }} out of {{ state.totalRounds * MAX_POINTS }}</p>
+        <p v-if="winners.length === 1">{{ plural(winners[0].foundCount, 'song') }} found out of {{ state.totalRounds }}</p>
       </PaperCard>
     </aside>
   </div>

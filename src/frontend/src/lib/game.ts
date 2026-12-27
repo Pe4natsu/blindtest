@@ -2,6 +2,7 @@ import { isCorrect } from './match'
 import { urlStartTime } from './media'
 import {
   DEFAULT_SETTINGS,
+  MAX_POINTS,
   SETTING_LIMITS,
   cleanName,
   type GameState,
@@ -74,6 +75,7 @@ export class HostGame {
       id: hostId,
       name: cleanName(hostName),
       score: 0,
+      foundCount: 0,
       status: 'idle',
       isHost: true,
       connected: true,
@@ -127,6 +129,7 @@ export class HostGame {
       id,
       name: cleanName(name),
       score: 0,
+      foundCount: 0,
       status: 'idle',
       isHost: false,
       connected: true,
@@ -152,6 +155,7 @@ export class HostGame {
     for (const [id, player] of this.players) {
       if (!player.connected) this.players.delete(id)
       player.score = 0
+      player.foundCount = 0
     }
     this.roundIndex = 0
     this.phase = 'round'
@@ -232,6 +236,7 @@ export class HostGame {
     for (const [id, player] of this.players) {
       if (!player.connected) this.players.delete(id)
       player.score = 0
+      player.foundCount = 0
     }
   }
 
@@ -245,12 +250,15 @@ export class HostGame {
     if (!player || this.phase !== 'round' || this.playedAt === null) return 'ignored'
     if (isDone(player) || !text.trim()) return 'ignored'
     const now = this.clock()
-    const isOver = this.guessStartedAt !== null && now - this.guessStartedAt > this.settings.guessSeconds * 1000 + LATE_ANSWER_GRACE_MS
-    if (isOver) return 'ignored'
+    const guessMs = this.settings.guessSeconds * 1000
+    const elapsed = now - (this.guessStartedAt ?? now) // the timer may not have started yet
+    if (elapsed > guessMs + LATE_ANSWER_GRACE_MS) return 'ignored'
 
     const { song } = this.rounds[this.roundIndex]
     if (isCorrect(text, song.answers, this.settings.maxTypos, this.answersOfOtherTitles(song))) {
-      player.score += 1
+      player.points = Math.max(1, MAX_POINTS - Math.floor((elapsed * MAX_POINTS) / guessMs))
+      player.score += player.points
+      player.foundCount++
       player.status = 'found'
       player.foundAfterMs = now - (this.startedAt[playerId] ?? this.guessStartedAt ?? this.playedAt)
       return 'correct'
@@ -341,6 +349,7 @@ export class HostGame {
     for (const player of this.players.values()) {
       player.status = 'idle'
       delete player.foundAfterMs
+      delete player.points
     }
   }
 

@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { plural } from '../../lib/plural'
 import type { PlayerInfo } from '../../lib/protocol'
 import AppIcon from '../atoms/AppIcon.vue'
+import FitText from '../atoms/FitText.vue'
 import PaperCard from '../molecules/PaperCard.vue'
 
 const props = defineProps<{ players: PlayerInfo[]; myId: string; showScores?: boolean; isTimeUp?: boolean }>()
@@ -21,7 +23,7 @@ function roundStatus(player: PlayerInfo): string {
   if (player.status === 'gaveUp') return 'Gave up'
   if (player.status !== 'found') return ''
   if (player.foundAfterMs === undefined) return 'Found it'
-  return `Found in ${(player.foundAfterMs / 1000).toFixed(1)} s`
+  return `Found in ${(player.foundAfterMs / 1000).toFixed(1)} s, +${player.points}`
 }
 </script>
 
@@ -35,10 +37,9 @@ function roundStatus(player: PlayerInfo): string {
       <li v-for="(player, i) in players" :key="player.id" class="player"
         :class="{ me: player.id === myId, offline: !player.connected }">
         <span class="number" aria-hidden="true">{{ String(i + 1).padStart(2, '0') }}</span>
-        <span class="name">{{ player.name }}</span>
+        <FitText class="name" :text="player.name"><span class="dots" aria-hidden="true" /></FitText>
         <AppIcon v-if="player.status === 'found'" class="note" name="note" />
-        <span class="dots" aria-hidden="true" />
-        <span v-if="showScores" class="score" :aria-label="`Score: ${player.score}`">{{ player.score }}</span>
+        <span v-if="showScores" class="score">{{ plural(player.score, 'pt') }}</span>
         <span v-else class="label">{{ role(player) || 'Joined' }}</span>
         <span v-if="showScores && (roundStatus(player) || role(player))" class="details">
           <span v-if="role(player)">{{ role(player) }}</span>
@@ -70,7 +71,7 @@ ol {
 
 .player {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: wrap; /* only the details go to a second line */
   align-items: baseline;
   column-gap: 8px;
   padding: 5px 10px;
@@ -92,9 +93,7 @@ ol {
 }
 
 .name {
-  max-width: 65%;
   font-weight: 700;
-  overflow-wrap: anywhere;
 }
 
 .offline .name {
@@ -109,12 +108,13 @@ ol {
 
 .dots {
   flex: 1;
-  min-width: 12px;
+  margin-left: 8px;
   border-bottom: 2px dotted var(--navy);
   transform: translateY(-4px);
 }
 
 .score {
+  white-space: nowrap;
   font-weight: 500;
 }
 

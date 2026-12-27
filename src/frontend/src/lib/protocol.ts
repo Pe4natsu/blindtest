@@ -3,13 +3,20 @@
 export type Phase = 'lobby' | 'round' | 'revealed' | 'ended'
 export type PlayerStatus = 'idle' | 'found' | 'wrong' | 'gaveUp'
 
+/** For a song found in the first third of the timer; one point less for each third after it. */
+export const MAX_POINTS = 3
+
 export interface PlayerInfo {
   id: string
   name: string
   score: number
+  /** Songs found in this game. */
+  foundCount: number
   status: PlayerStatus
   /** Time between the moment the song started for this player and their correct answer. */
   foundAfterMs?: number
+  /** Points earned on the current song, once found. */
+  points?: number
   isHost: boolean
   connected: boolean
 }

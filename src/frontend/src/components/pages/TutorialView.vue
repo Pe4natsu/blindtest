@@ -21,9 +21,9 @@ const TITLES = [
 ]
 
 const EXAMPLE_PLAYERS: PlayerInfo[] = [
-  { id: 'hana', name: 'Hana', score: 3, status: 'found', foundAfterMs: 4200, isHost: true, connected: true },
-  { id: 'leo', name: 'Leo', score: 2, status: 'gaveUp', isHost: false, connected: true },
-  { id: 'zoe', name: 'Zoe', score: 1, status: 'wrong', isHost: false, connected: true },
+  { id: 'hana', name: 'Hana', score: 8, foundCount: 3, status: 'found', foundAfterMs: 4200, points: 3, isHost: true, connected: true },
+  { id: 'leo', name: 'Leo', score: 5, foundCount: 2, status: 'gaveUp', isHost: false, connected: true },
+  { id: 'zoe', name: 'Zoe', score: 2, foundCount: 1, status: 'wrong', isHost: false, connected: true },
 ]
 
 const step = ref(1)
@@ -56,14 +56,14 @@ function handleNext(): void {
       </template>
 
       <template v-else-if="step === 2">
-        <p>Answer before the timer reaches 0. Each song you find is worth 1 point, and you can try as many times as you like.</p>
+        <p>The faster you are, the more you score: 3 points in the first third of the time, 2 in the second and 1 in the last. You can try as many times as you like.</p>
         <p>Capital letters and accents don't matter, and small typos are fine.</p>
         <PracticeAnswer title="Naruto" :other-titles="['Boruto']" />
       </template>
 
       <template v-else-if="step === 3">
         <p><strong>Give up</strong> ends your time for this song. The other players keep guessing.</p>
-        <p>The answer can be revealed once everyone has found the song, given up or run out of time. The player list shows who has:</p>
+        <p>The answer can be revealed once everyone has found the song, given up or run out of time. The player list shows who has, and everyone's points:</p>
         <TrackList class="players" :players="EXAMPLE_PLAYERS" my-id="leo" show-scores is-time-up />
       </template>
 

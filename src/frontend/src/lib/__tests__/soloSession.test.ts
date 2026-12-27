@@ -42,12 +42,12 @@ describe('SoloSession', () => {
     session.submit('bleach')
     expect(session.view.state).toMatchObject({ phase: 'round' })
     session.submit('naruto')
-    expect(session.view.state).toMatchObject({ phase: 'revealed', players: [{ score: 1 }] })
+    expect(session.view.state).toMatchObject({ phase: 'revealed', players: [{ score: 3 }] })
     session.next()
     expect(session.view.state).toMatchObject({ phase: 'round', round: 2, playback: { reveal: false } })
     session.reveal()
     session.next()
-    expect(session.view.state).toMatchObject({ phase: 'ended', totalRounds: 2, players: [{ score: 1 }] })
+    expect(session.view.state).toMatchObject({ phase: 'ended', totalRounds: 2, players: [{ score: 3 }] })
   })
 
   it('reveals the song when the time is up', () => {
