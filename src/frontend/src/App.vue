@@ -27,7 +27,8 @@ watch(
 async function run(local: SoloSession | HostSession): Promise<void> {
   session.value = local
   const list = restoreSongList() ?? (await loadBundledSongList())
-  if (list && session.value === local) local.setSongs(list.songs, list.source)
+  // The host may have loaded their own list in the meantime: keep it.
+  if (list && session.value === local && local.songs.value.length === 0) local.setSongs(list.songs, list.source)
 }
 
 function hostGame(name: string, password: string): void {
