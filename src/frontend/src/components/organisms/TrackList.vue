@@ -7,11 +7,6 @@ import PaperCard from '../molecules/PaperCard.vue'
 
 const props = defineProps<{ players: PlayerInfo[]; myId: string; showScores?: boolean; isTimeUp?: boolean }>()
 
-function role(player: PlayerInfo): string {
-  if (player.isHost) return player.id === props.myId ? 'Host, you' : 'Host'
-  return player.id === props.myId ? 'You' : ''
-}
-
 function isOutOfTime(player: PlayerInfo): boolean {
   return !!props.isTimeUp && (player.status === 'idle' || player.status === 'wrong')
 }
@@ -35,15 +30,16 @@ function roundStatus(player: PlayerInfo): string {
     </div>
     <ol>
       <li v-for="(player, i) in players" :key="player.id" class="player"
-        :class="{ me: player.id === myId, offline: !player.connected }">
+        :class="{ me: player.id === myId, offline: !player.connected }" :aria-current="player.id === myId || undefined">
         <span class="number" aria-hidden="true">{{ String(i + 1).padStart(2, '0') }}</span>
-        <FitText class="name" :text="player.name"><span class="dots" aria-hidden="true" /></FitText>
-        <AppIcon v-if="player.status === 'found'" class="note" name="note" />
+        <FitText class="name" :text="player.name">
+          <span v-if="player.isHost" class="host" role="img" aria-label="Host" title="Host"><AppIcon name="crown" /></span>
+          <span class="dots" aria-hidden="true" />
+        </FitText>
         <span v-if="showScores" class="score">{{ plural(player.score, 'pt') }}</span>
-        <span v-else class="label">{{ role(player) || 'Joined' }}</span>
-        <span v-if="showScores && (roundStatus(player) || role(player))" class="details">
-          <span v-if="role(player)">{{ role(player) }}</span>
-          <span v-if="roundStatus(player)" class="status" :class="player.connected && (isOutOfTime(player) ? 'out' : player.status)">
+        <span v-else class="label">Joined</span>
+        <span v-if="showScores && roundStatus(player)" class="details">
+          <span class="status" :class="player.connected && (isOutOfTime(player) ? 'out' : player.status)">
             {{ roundStatus(player) }}
           </span>
         </span>
@@ -101,8 +97,10 @@ ol {
   text-decoration: line-through;
 }
 
-.note {
+.host {
   align-self: center;
+  display: flex;
+  margin-left: 6px;
   color: var(--navy);
 }
 
@@ -121,9 +119,6 @@ ol {
 .details {
   flex-basis: 100%;
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px;
   padding-left: 1.75rem;
   font-size: 0.75rem;
   color: var(--ink);
