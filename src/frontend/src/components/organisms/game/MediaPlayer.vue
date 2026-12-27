@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useAdSkip } from '../../../composables/useAdSkip'
 import { AdDetector } from '../../../lib/videos/adDetector'
 import { clampStart, youtubeId } from '../../../lib/videos/media'
 import type { Playback } from '../../../lib/session/protocol'
 import { SongDetector } from '../../../lib/videos/songDetector'
-import { YT_PLAYING, describeYouTubeError, loadYouTubeApi, type YTPlayer } from '../../../lib/videos/youtube'
+import { YT_BUFFERING, YT_PLAYING, describeYouTubeError, loadYouTubeApi, type YTPlayer } from '../../../lib/videos/youtube'
 import AdPrompt from '../../atoms/game/AdPrompt.vue'
 import AppIcon from '../../atoms/common/AppIcon.vue'
 import BaseButton from '../../atoms/common/BaseButton.vue'
@@ -15,23 +15,28 @@ const props = defineProps<{
   /** Hides the picture (but not the sound) while players are guessing. Ads are shown, so that they can be skipped. */
   covered: boolean
 }>()
-const emit = defineEmits<{ started: [playbackId: number] }>()
+const emit = defineEmits<{ started: [playbackId: number]; loading: [playbackId: number, isLoading: boolean] }>()
 
 const videoEl = ref<HTMLVideoElement>()
 const ytHost = ref<HTMLDivElement>()
 const kind = ref<'file' | 'youtube'>('file')
 const blocked = ref(false)
 const isPlaying = ref(false)
+/** The song stopped because the connection is too slow. */
+const isBuffering = ref(false)
 const isAd = ref(false)
 const { isSkipping } = useAdSkip(ytHost, isAd)
 /** The song itself has started: any ad before it is over. Also set when the song can't be played. */
 const hasStarted = ref(false)
 const error = ref<string | null>(null)
+const isLoading = computed(
+  () => !!props.playback && !props.playback.reveal && !blocked.value && !error.value && (!hasStarted.value || isBuffering.value),
+)
 const volume = ref(Number(localStorage.getItem('blindtest.volume') ?? 80))
 
 /** Each playback gets a token so callbacks of an older one are ignored. */
 let token = 0
-let pauseTimer: ReturnType<typeof setTimeout> | undefined
+let endTimer: ReturnType<typeof setInterval> | undefined
 let blockedTimer: ReturnType<typeof setTimeout> | undefined
 let detectTimer: ReturnType<typeof setInterval> | undefined
 let yt: YTPlayer | null = null
@@ -43,6 +48,9 @@ const YT_MAX_RETRIES = 2
 const YT_MIN_START_S = 1
 /** Short: at the end of an ad, the song's picture must be hidden at once. */
 const DETECT_INTERVAL_MS = 50
+const END_INTERVAL_MS = 100
+/** Shorter stops are not worth pausing everyone's timer. */
+const MIN_LOADING_MS = 300
 
 interface YouTubePlayback {
   token: number
@@ -59,7 +67,7 @@ let ytPending: YouTubePlayback | null = null
 let ytPlayedId: string | null = null
 
 function stopAll(): void {
-  clearTimeout(pauseTimer)
+  clearInterval(endTimer)
   clearTimeout(blockedTimer)
   clearInterval(detectTimer)
   videoEl.value?.pause()
@@ -67,6 +75,7 @@ function stopAll(): void {
   ytPending = null
   blocked.value = false
   isPlaying.value = false
+  isBuffering.value = false
   isAd.value = false
 }
 
@@ -78,13 +87,15 @@ function markStarted(): void {
   if (!props.playback.reveal) emit('started', props.playback.id)
 }
 
-function schedulePause(seconds: number, t: number): void {
-  clearTimeout(pauseTimer)
-  pauseTimer = setTimeout(() => {
-    if (t !== token) return
+/** Stops the snippet at a position of the song. A plain timer would cut it short whenever it stops to load. */
+function stopAt(end: number, position: () => number): void {
+  clearInterval(endTimer)
+  endTimer = setInterval(() => {
+    if (position() < end) return
+    clearInterval(endTimer)
     videoEl.value?.pause()
     yt?.pauseVideo()
-  }, seconds * 1000)
+  }, END_INTERVAL_MS)
 }
 
 function start(playback: Playback | null): void {
@@ -105,15 +116,14 @@ function playFile(playback: Playback, t: number): void {
   video.volume = volume.value / 100
   const begin = () => {
     if (t !== token) return
-    video.currentTime = clampStart(playback.start, video.duration, playback.seconds)
-    video
-      .play()
-      .then(() => t === token && schedulePause(playback.seconds, t))
-      .catch((err: DOMException) => {
-        if (t !== token) return
-        if (err.name === 'NotAllowedError') blocked.value = true
-        else if (err.name !== 'AbortError') error.value = 'Could not play this song.'
-      })
+    const from = clampStart(playback.start, video.duration, playback.seconds)
+    video.currentTime = from
+    stopAt(from + playback.seconds, () => video.currentTime)
+    video.play().catch((err: DOMException) => {
+      if (t !== token) return
+      if (err.name === 'NotAllowedError') blocked.value = true
+      else if (err.name !== 'AbortError') error.value = 'Could not play this song.'
+    })
   }
   if (video.dataset.url !== playback.url) {
     video.dataset.url = playback.url
@@ -128,7 +138,13 @@ function playFile(playback: Playback, t: number): void {
 
 function onVideoPlaying(): void {
   isPlaying.value = true
+  isBuffering.value = false
   markStarted()
+}
+
+function onVideoPause(): void {
+  isPlaying.value = false
+  isBuffering.value = false
 }
 
 function onVideoError(): void {
@@ -214,6 +230,7 @@ function onYouTubeState(state: number): void {
   const pending = ytPending
   if (!pending || pending.token !== token || !yt) return
   isPlaying.value = state === YT_PLAYING
+  isBuffering.value = state === YT_BUFFERING
   if (state === YT_PLAYING && !pending.started) {
     pending.started = true
     blocked.value = false
@@ -229,7 +246,8 @@ function detect(): void {
   if (isAd.value) blocked.value = false
   if (!isPlaying.value || !ytPending.songDetector.isSong(position, yt.getDuration(), Date.now())) return
   // seekTo() cancels the endSeconds of loadSnippet().
-  if (ytPlayedId) schedulePause(ytPending.playback.seconds, token)
+  const { playback } = ytPending
+  if (ytPlayedId) stopAt(Math.max(YT_MIN_START_S, playback.start) + playback.seconds, () => yt?.getCurrentTime() ?? 0)
   ytPlayedId = ytPending.videoId
   markStarted()
 }
@@ -256,23 +274,31 @@ function onYouTubeError(code: number): void {
 }
 
 function resume(): void {
-  const playback = props.playback
-  if (!playback) return
+  if (!props.playback) return
   blocked.value = false
-  const t = token
-  if (kind.value === 'youtube') {
-    yt?.playVideo() // the snippet still ends by itself
-  } else {
-    videoEl.value
-      ?.play()
-      .then(() => t === token && schedulePause(playback.seconds, t))
-      .catch(() => (blocked.value = true))
-  }
+  if (kind.value === 'youtube') yt?.playVideo()
+  else videoEl.value?.play().catch(() => (blocked.value = true))
 }
 
 watch(
   () => props.playback?.id,
   () => start(props.playback),
+)
+watch(
+  [isLoading, () => props.playback?.id],
+  ([value, id], _, onCleanup) => {
+    if (!value || id === undefined) return
+    let isReported = false
+    const timer = setTimeout(() => {
+      isReported = true
+      emit('loading', id, true)
+    }, MIN_LOADING_MS)
+    onCleanup(() => {
+      clearTimeout(timer)
+      if (isReported) emit('loading', id, false)
+    })
+  },
+  { immediate: true },
 )
 // Nobody should wait for a song that can't be played.
 watch(error, (value) => value && markStarted())
@@ -298,11 +324,12 @@ onBeforeUnmount(() => {
         playsinline
         preload="auto"
         @playing="onVideoPlaying"
-        @pause="isPlaying = false"
+        @waiting="isBuffering = true"
+        @pause="onVideoPause"
         @error="onVideoError"
       />
       <div v-show="kind === 'youtube'" ref="ytHost" class="yt-host" :class="{ skippable: isAd }" />
-      <div v-if="covered && (!isAd || isSkipping)" class="cover"><slot name="cover" :is-playing="isPlaying && hasStarted" :has-started="hasStarted" /></div>
+      <div v-if="covered && (!isAd || isSkipping)" class="cover"><slot name="cover" :is-playing="isPlaying && hasStarted && !isBuffering" :has-started="hasStarted" :is-loading="isLoading" /></div>
       <div v-if="blocked" class="blocked">
         <BaseButton tone="pink" size="large" @click="resume"><AppIcon name="play" />Tap to play</BaseButton>
       </div>

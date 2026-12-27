@@ -34,6 +34,7 @@ const isWaitingForSong = computed(() => state.value.phase === 'round' && state.v
 const heading = computed(() => {
   if (isRevealed.value && solo.value) return isFound.value ? 'You found it!' : 'Not found'
   if (isRevealed.value) return 'Now playing'
+  if (state.value.isTimerPaused) return 'Timer paused'
   return state.value.playback ? 'Now guessing' : 'Up next'
 })
 </script>
@@ -56,13 +57,14 @@ const heading = computed(() => {
         <p v-else-if="isWaitingForSong">{{ solo ? 'The timer starts with the song' : "The timer starts with everyone's song" }}</p>
       </div>
 
-      <MediaPlayer :playback="state.playback" :covered="!isRevealed" @started="session.songStarted($event)">
-        <template #cover="{ isPlaying, hasStarted }">
+      <MediaPlayer :playback="state.playback" :covered="!isRevealed" @started="session.songStarted($event)" @loading="(id, isLoading) => session.songLoading(id, isLoading)">
+        <template #cover="{ isPlaying, hasStarted, isLoading }">
           <div class="dancefloor"><DancingGirl class="girl" :is-playing="isPlaying" /></div>
           <div class="listen">
             <EqualizerBars :is-playing="isPlaying" />
             <p v-if="!state.playback">Waiting for the host to play the song…</p>
             <p v-else-if="!hasStarted" class="cue">Song coming up…</p>
+            <p v-else-if="isLoading" class="cue">Loading…</p>
             <p v-else class="cue">{{ isPlaying ? 'Listen…' : 'Your guess?' }}</p>
           </div>
         </template>

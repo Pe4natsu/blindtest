@@ -67,6 +67,8 @@ export interface PublicState {
   playback: Playback | null
   /** Guessing time left when the state was sent; null until the song has started for everyone. */
   guessRemainingMs: number | null
+  /** The guessing timer stands still: the song of a player who is still guessing stopped to load. */
+  isTimerPaused: boolean
   /** Nobody can answer the current song any more: every connected player found it, gave up or ran out of time. */
   isEveryoneDone: boolean
   /** Accepted answers of the current song, only once it is revealed. */
@@ -92,6 +94,8 @@ export type ClientMessage =
   | { t: 'giveUp' }
   /** The song of playback `id` has started here: any ad before it is over. */
   | { t: 'playing'; id: number }
+  /** The song of playback `id` stopped here to load, or goes on. */
+  | { t: 'loading'; id: number; isLoading: boolean }
   | { t: 'ping' }
 
 export const MAX_NAME_LENGTH = 24
@@ -113,6 +117,9 @@ export function parseClientMessage(raw: unknown): ClientMessage | null {
   }
   if (msg.t === 'giveUp') return { t: 'giveUp' }
   if (msg.t === 'playing' && typeof msg.id === 'number') return { t: 'playing', id: msg.id }
+  if (msg.t === 'loading' && typeof msg.id === 'number' && typeof msg.isLoading === 'boolean') {
+    return { t: 'loading', id: msg.id, isLoading: msg.isLoading }
+  }
   if (msg.t === 'ping') return { t: 'ping' }
   return null
 }

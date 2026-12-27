@@ -24,6 +24,8 @@ export interface BaseSession {
   submit(text: string): void
   /** The song of this playback has started in this browser. */
   songStarted(playbackId: number): void
+  /** The song of this playback stopped in this browser to load, or goes on. */
+  songLoading(playbackId: number, isLoading: boolean): void
   leave(): void
 }
 
@@ -40,7 +42,10 @@ export abstract class LocalSession implements BaseSession {
   readonly songs = shallowRef<Song[]>([])
   readonly songSource = shallowRef('')
   protected closed = false
-  /** The guessing timer waits this long at most for the song to start (after an ad, a slow load...). */
+  /**
+   * The guessing timer waits this long at most for the song to start (after an ad, a slow load...),
+   * and then again as long at most when the song stops to load.
+   */
   protected readonly songWaitLimitMs: number = 20_000
   private feedbackSeq = 0
   private timer: ReturnType<typeof setTimeout> | undefined
@@ -83,14 +88,21 @@ export abstract class LocalSession implements BaseSession {
     this.publish(state)
     clearTimeout(this.timer)
     const wait = this.game.songWaitMs(this.songWaitLimitMs)
+    const pauseLeft = this.game.pauseLeftMs(this.songWaitLimitMs)
     const left = state.guessRemainingMs
     if (wait !== null) this.timer = setTimeout(() => this.stopWaiting(), wait)
+    else if (pauseLeft !== null) this.timer = setTimeout(() => this.endPause(), pauseLeft)
     else if (left !== null && left > 0) this.timer = setTimeout(() => this.handleTimeUp(), left + 50)
     this.save()
   }
 
   private stopWaiting(): void {
     this.game.startTimer()
+    this.sync()
+  }
+
+  private endPause(): void {
+    this.game.endPause()
     this.sync()
   }
 
@@ -119,6 +131,14 @@ export abstract class LocalSession implements BaseSession {
   protected markStarted(playerId: string, playbackId: number): void {
     if (this.game.songStarted(playerId, playbackId)) this.sync()
     else this.save()
+  }
+
+  songLoading(playbackId: number, isLoading: boolean): void {
+    this.markLoading(this.view.myId, playbackId, isLoading)
+  }
+
+  protected markLoading(playerId: string, playbackId: number, isLoading: boolean): void {
+    if (this.game.songLoading(playerId, playbackId, isLoading)) this.sync()
   }
 
   setSongs(songs: Song[], source: string): void {

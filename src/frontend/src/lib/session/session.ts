@@ -202,6 +202,9 @@ export class HostSession extends LocalSession {
     } else if (msg.t === 'playing') {
       const id = this.players.get(conn)
       if (id) this.markStarted(id, msg.id)
+    } else if (msg.t === 'loading') {
+      const id = this.players.get(conn)
+      if (id) this.markLoading(id, msg.id, msg.isLoading)
     }
   }
 
@@ -480,6 +483,10 @@ export class ClientSession implements BaseSession {
 
   songStarted(playbackId: number): void {
     if (this.conn?.open) this.conn.send({ t: 'playing', id: playbackId } satisfies ClientMessage)
+  }
+
+  songLoading(playbackId: number, isLoading: boolean): void {
+    if (this.conn?.open) this.conn.send({ t: 'loading', id: playbackId, isLoading } satisfies ClientMessage)
   }
 
   leave(): void {

@@ -73,6 +73,22 @@ describe('SoloSession', () => {
     expect(session.view.state).toMatchObject({ phase: 'round', guessRemainingMs: 30_000 })
   })
 
+  it('pauses the timer while the song loads, a minute at most', () => {
+    const session = startGame()
+    const { id } = session.view.state!.playback!
+    vi.advanceTimersByTime(10_000)
+    session.songLoading(id, true)
+    vi.advanceTimersByTime(40_000)
+    expect(session.view.state).toMatchObject({ phase: 'round', guessRemainingMs: 20_000, isTimerPaused: true })
+    session.songLoading(id, false)
+    vi.advanceTimersByTime(5000)
+    session.songLoading(id, true)
+    vi.advanceTimersByTime(20_000)
+    expect(session.view.state).toMatchObject({ phase: 'round', guessRemainingMs: 15_000, isTimerPaused: false })
+    vi.advanceTimersByTime(15_100)
+    expect(session.view.state?.phase).toBe('revealed')
+  })
+
   it('takes a game up again after a refresh, even past the end of the timer', () => {
     startGame().leave()
     const saved = () => JSON.parse(storage.get('blindtest.solo')!) as SavedGame
