@@ -14,7 +14,7 @@ const version: string = import.meta.env.VITE_APP_VERSION
     <span class="sticker" aria-hidden="true">Peanatsu</span>
     <div class="words">
       <h1>Guess the opening.</h1>
-      <p>A blindtest for anime, game and series.</p>
+      <p>A blindtest for anime, game, movie and series.</p>
     </div>
   </section>
 </template>

@@ -56,8 +56,7 @@ Or the shorthand dict: the key holds the answers separated by `_`, the value is 
 The host can load a list in the lobby from:
 
 - **the bundled list**: put it in `src/frontend/public/songs.json` and it is deployed with the site;
-- **a JSON file** from their computer;
-- **a URL**, e.g. the "raw" link of a GitHub Gist.
+- **a JSON file** from their computer.
 
 The last list used is remembered by the host's browser.
 
@@ -153,34 +152,3 @@ GitHub Pages can't route `/<repo>/<ROOM>` to the app, so the build also writes `
 - Browsers may block autoplay with sound until the page has been clicked. If a song doesn't start, a **Tap to play** button appears.
 - YouTube "error 5" means its player failed to play the video. The app retries twice with a fresh player. If it keeps failing, it is usually a browser extension (ad blocker, privacy shield): allow the site and youtube.com in it.
 - If a song's start is past the end of its YouTube video, YouTube plays the video from the beginning instead.
-
-## Updates
-
-### v1.0
-Rewrite as a static Vue app that can be hosted on GitHub Pages: no Python server anymore <br>
-Peer-to-peer multiplayer with room codes and invite links <br>
-Songs are YouTube or direct links streamed by each device <br>
-Song-list tools managed with uv (`validate`, `from-folders`) <br>
-Fairer answer checking: accents and punctuation ignored, short titles must be exact <br>
-New look inspired by CD packaging <br>
-Solo mode <br>
-Song-list editor in the app, saved as a .json file <br>
-Game settings in the lobby, ranking at the end, players can rejoin <br>
-
-### v0.3
-Add song counter <br>
-Add a metric to limit spelling mistakes' influence <br>
-Replace ``-`` by ``_`` so that ``-`` can be used with ``lst_songs.py``<br>
-
-### v0.2
-Add a timer and a penalty system <br>
-Trim answer to remove space at the beginning and at the end <br>
-Enable `Enter` key for submission <br>
-Remove user when the tab is closed/disconnected <br>
-When using ``lst_songs.py``, you can now set a limit per anime <br>
-
-### v0.1
-Works using <a href="https://ngrok.com/"> ngrok </a> and ``localhost`` if there is no device with a slow interaction (e.g. web browser too slow to load) <br>
-Caps don't matter <br>
-No ``:``, ``-`` or ``.`` will lead to a valid answer if you use ``lst_songs.py`` to create your songlist <br>
-Can submit multiple answer until you find the correct one <br>
