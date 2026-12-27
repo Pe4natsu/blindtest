@@ -4,6 +4,8 @@ import { saveSolo } from './savedSession'
 /** Playing alone, without any network: songs start by themselves and answers show up on their own. */
 export class SoloSession extends LocalSession {
   readonly role = 'solo' as const
+  /** Nobody else is kept waiting: leave time for long ads. */
+  protected readonly songWaitLimitMs = 60_000
 
   constructor(saved?: SavedGame) {
     super('solo', 'You', saved)

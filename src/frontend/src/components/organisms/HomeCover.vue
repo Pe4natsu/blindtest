@@ -14,7 +14,7 @@ const version: string = import.meta.env.VITE_APP_VERSION
     <span class="sticker" aria-hidden="true">Peanatsu</span>
     <div class="words">
       <h1>Guess the opening.</h1>
-      <p>A blindtest application for anime and series.</p>
+      <p>A blindtest for anime, game and series.</p>
     </div>
   </section>
 </template>
@@ -31,7 +31,8 @@ img {
   width: 100%;
   aspect-ratio: 1;
   min-height: 210px;
-  max-height: calc(100dvh - 140px); /* the whole page fits the screen */
+  max-height: calc(100dvh - 140px);
+  /* the whole page fits the screen */
   object-fit: cover;
   object-position: 62% 100%;
 }
@@ -103,7 +104,8 @@ p {
   background: var(--pink);
 }
 
-@media (max-width: 640px), (max-height: 500px) {
+@media (max-width: 640px),
+(max-height: 500px) {
   img {
     aspect-ratio: 4 / 3;
     max-height: 40dvh;

@@ -194,6 +194,9 @@ export class HostSession extends LocalSession {
       if (result === 'ignored') return
       this.send(conn, { t: 'result', correct: result === 'correct' })
       this.sync()
+    } else if (msg.t === 'playing') {
+      const id = this.players.get(conn)
+      if (id) this.markStarted(id, msg.id)
     }
   }
 
@@ -458,6 +461,10 @@ export class ClientSession implements BaseSession {
 
   submit(text: string): void {
     if (this.conn?.open) this.conn.send({ t: 'answer', text } satisfies ClientMessage)
+  }
+
+  songStarted(playbackId: number): void {
+    if (this.conn?.open) this.conn.send({ t: 'playing', id: playbackId } satisfies ClientMessage)
   }
 
   leave(): void {

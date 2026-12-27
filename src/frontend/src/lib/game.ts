@@ -34,6 +34,8 @@ export interface GameSnapshot {
   roundIndex: number
   playback: Playback | null
   playCounter: number
+  playedAt: number | null
+  startedAt: Record<string, number>
   guessStartedAt: number | null
 }
 
@@ -50,7 +52,11 @@ export class HostGame {
   private roundIndex = 0
   private playback: Playback | null = null
   private playCounter = 0
-  /** Host clock time of the first play of the current song (starts the guessing timer). */
+  /** Host clock time of the first play of the current song. */
+  private playedAt: number | null = null
+  /** When the current song really started, by player id: ads can hold it back. */
+  private startedAt: Record<string, number> = {}
+  /** When the guessing timer started: once every connected player hears the song. */
   private guessStartedAt: number | null = null
 
   constructor(
@@ -130,6 +136,7 @@ export class HostGame {
     if (!player || player.isHost) return
     if (this.phase === 'lobby') this.players.delete(id)
     else player.connected = false
+    this.startTimerIfAllHear()
   }
 
   start(): boolean {
@@ -147,7 +154,7 @@ export class HostGame {
     return true
   }
 
-  /** Plays (or replays) the snippet. The first play starts the guessing timer. */
+  /** Plays (or replays) the snippet. The guessing timer waits for it to start for everyone. */
   play(): void {
     if (this.phase !== 'round') return
     const round = this.rounds[this.roundIndex]
@@ -158,7 +165,25 @@ export class HostGame {
       seconds: this.settings.snippetSeconds,
       reveal: false,
     }
-    this.guessStartedAt ??= this.clock()
+    this.playedAt ??= this.clock()
+  }
+
+  /** A player hears the song. Returns whether that started the guessing timer. */
+  songStarted(playerId: string, playbackId: number): boolean {
+    if (this.phase !== 'round' || this.playback?.id !== playbackId || !this.players.has(playerId)) return false
+    this.startedAt[playerId] ??= this.clock()
+    return this.startTimerIfAllHear()
+  }
+
+  /** Starts the guessing timer without waiting any longer. */
+  startTimer(): void {
+    if (this.isWaitingForSong) this.guessStartedAt = this.clock()
+  }
+
+  /** How long to keep waiting for the song to start for everyone; null when not waiting. */
+  songWaitMs(limitMs: number): number | null {
+    if (!this.isWaitingForSong || this.playedAt === null) return null
+    return Math.max(0, limitMs - (this.clock() - this.playedAt))
   }
 
   reveal(): void {
@@ -188,7 +213,7 @@ export class HostGame {
   /** Stops the game early. Only the songs played so far count; without any, there is no ranking. */
   end(): void {
     if (this.phase !== 'round' && this.phase !== 'revealed') return
-    const isCurrentPlayed = this.phase === 'revealed' || this.guessStartedAt !== null
+    const isCurrentPlayed = this.phase === 'revealed' || this.playedAt !== null
     this.rounds = this.rounds.slice(0, this.roundIndex + (isCurrentPlayed ? 1 : 0))
     if (this.rounds.length > 0) this.finish()
     else this.backToLobby()
@@ -212,16 +237,17 @@ export class HostGame {
 
   submit(playerId: string, text: string): SubmitResult {
     const player = this.players.get(playerId)
-    if (!player || this.phase !== 'round' || this.guessStartedAt === null) return 'ignored'
+    if (!player || this.phase !== 'round' || this.playedAt === null) return 'ignored'
     if (player.status === 'found' || !text.trim()) return 'ignored'
-    const elapsed = this.clock() - this.guessStartedAt
-    if (elapsed > this.settings.guessSeconds * 1000 + LATE_ANSWER_GRACE_MS) return 'ignored'
+    const now = this.clock()
+    const isOver = this.guessStartedAt !== null && now - this.guessStartedAt > this.settings.guessSeconds * 1000 + LATE_ANSWER_GRACE_MS
+    if (isOver) return 'ignored'
 
     const { song } = this.rounds[this.roundIndex]
     if (isCorrect(text, song.answers, this.settings.maxTypos, this.answersOfOtherTitles(song))) {
       player.score += 1
       player.status = 'found'
-      player.foundAfterMs = elapsed
+      player.foundAfterMs = now - (this.startedAt[playerId] ?? this.guessStartedAt ?? this.playedAt)
       return 'correct'
     }
     player.status = 'wrong'
@@ -252,6 +278,8 @@ export class HostGame {
       roundIndex: this.roundIndex,
       playback: this.playback,
       playCounter: this.playCounter,
+      playedAt: this.playedAt,
+      startedAt: this.startedAt,
       guessStartedAt: this.guessStartedAt,
     }
   }
@@ -262,6 +290,17 @@ export class HostGame {
     Object.assign(this, rest)
     this.players = new Map(players.map((p) => [p.id, p]))
     for (const player of players) this.disconnect(player.id)
+  }
+
+  private get isWaitingForSong(): boolean {
+    return this.phase === 'round' && this.playedAt !== null && this.guessStartedAt === null
+  }
+
+  private startTimerIfAllHear(): boolean {
+    const isWaiting = this.isWaitingForSong
+    if (!isWaiting || [...this.players.values()].some((p) => p.connected && !(p.id in this.startedAt))) return false
+    this.startTimer()
+    return true
   }
 
   private answersOfOtherTitles(song: Song): string[] {
@@ -277,6 +316,8 @@ export class HostGame {
 
   private resetRound(): void {
     this.playback = null
+    this.playedAt = null
+    this.startedAt = {}
     this.guessStartedAt = null
     for (const player of this.players.values()) {
       player.status = 'idle'

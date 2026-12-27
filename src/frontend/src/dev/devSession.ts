@@ -4,7 +4,7 @@ import type { ClientSession, HostSession, Session, SessionView } from '../lib/se
 import type { SoloSession } from '../lib/soloSession'
 import type { Song } from '../lib/songs'
 
-export const STAGES = ['Not played yet', 'Guessing', 'Wrong answer', 'Found', "Time's up", 'Revealed'] as const
+export const STAGES = ['Not played yet', 'Waiting for the song', 'Guessing', 'Wrong answer', 'Found', "Time's up", 'Revealed'] as const
 export type Stage = (typeof STAGES)[number]
 
 export const ROLES = ['host', 'player', 'solo'] as const
@@ -102,10 +102,15 @@ export function createDevSession({ phase, role, stage, playerCount }: DevOptions
   if (ids.length > 4) game.disconnect(ids[4])
   sync()
 
+  function play(): void {
+    game.play()
+    game.startTimer()
+  }
+
   function playSomeRounds(): void {
     game.start()
     for (let round = 0; round < 3; round++) {
-      game.play()
+      play()
       ids.forEach((id, i) => {
         now += 1300
         if ((i + round) % 3) game.submit(id, answer())
@@ -117,7 +122,8 @@ export function createDevSession({ phase, role, stage, playerCount }: DevOptions
 
   function setStage(): void {
     if (stage === 'Not played yet' && !isSolo) return // solo songs start by themselves
-    game.play()
+    if (stage === 'Waiting for the song') return game.play()
+    play()
     now += 4200
     ids.filter((id) => id !== myId).forEach((id, i) => i < 2 && game.submit(id, i === 0 ? answer() : 'no idea'))
     now += 7800
@@ -134,7 +140,7 @@ export function createDevSession({ phase, role, stage, playerCount }: DevOptions
     }
   }
 
-  const player: Pick<ClientSession, keyof ClientSession> = { role: 'player', view, submit, leave: () => {} }
+  const player: Pick<ClientSession, keyof ClientSession> = { role: 'player', view, submit, songStarted: () => {}, leave: () => {} }
   const solo: Pick<SoloSession, keyof SoloSession> = {
     role: 'solo',
     view,
@@ -142,16 +148,17 @@ export function createDevSession({ phase, role, stage, playerCount }: DevOptions
     songs,
     songSource,
     submit,
+    songStarted: () => {},
     leave: () => {},
     sync,
     setSongs,
     updateSettings: act((patch) => game.updateSettings(patch)),
-    start: act(() => game.start() && isSolo && game.play()),
-    play: act(() => game.play()),
+    start: act(() => game.start() && isSolo && play()),
+    play: act(play),
     reveal: act(() => game.reveal()),
     next: act(() => {
       game.next()
-      if (isSolo) game.play()
+      if (isSolo) play()
     }),
     endGame: act(() => game.end()),
     backToLobby: act(() => game.backToLobby()),

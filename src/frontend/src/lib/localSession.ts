@@ -22,6 +22,8 @@ export interface BaseSession {
   readonly role: 'solo' | 'host' | 'player'
   readonly view: SessionView
   submit(text: string): void
+  /** The song of this playback has started in this browser. */
+  songStarted(playbackId: number): void
   leave(): void
 }
 
@@ -38,6 +40,8 @@ export abstract class LocalSession implements BaseSession {
   readonly songs = shallowRef<Song[]>([])
   readonly songSource = shallowRef('')
   protected closed = false
+  /** The guessing timer waits this long at most for the song to start (after an ad, a slow load...). */
+  protected readonly songWaitLimitMs: number = 20_000
   private feedbackSeq = 0
   private timer: ReturnType<typeof setTimeout> | undefined
 
@@ -78,9 +82,16 @@ export abstract class LocalSession implements BaseSession {
     this.view.stateReceivedAt = Date.now()
     this.publish(state)
     clearTimeout(this.timer)
+    const wait = this.game.songWaitMs(this.songWaitLimitMs)
     const left = state.guessRemainingMs
-    if (left !== null && left > 0) this.timer = setTimeout(() => this.handleTimeUp(), left + 50)
+    if (wait !== null) this.timer = setTimeout(() => this.stopWaiting(), wait)
+    else if (left !== null && left > 0) this.timer = setTimeout(() => this.handleTimeUp(), left + 50)
     this.save()
+  }
+
+  private stopWaiting(): void {
+    this.game.startTimer()
+    this.sync()
   }
 
   /** Re-syncs so that everyone's countdown snaps to zero together. */
@@ -99,6 +110,15 @@ export abstract class LocalSession implements BaseSession {
     if (result === 'ignored') return
     this.view.feedback = { correct: result === 'correct', seq: ++this.feedbackSeq }
     this.sync()
+  }
+
+  songStarted(playbackId: number): void {
+    this.markStarted(this.view.myId, playbackId)
+  }
+
+  protected markStarted(playerId: string, playbackId: number): void {
+    if (this.game.songStarted(playerId, playbackId)) this.sync()
+    else this.save()
   }
 
   setSongs(songs: Song[], source: string): void {

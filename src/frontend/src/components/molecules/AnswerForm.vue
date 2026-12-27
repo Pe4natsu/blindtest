@@ -19,7 +19,7 @@ const canAnswer = computed(
   () =>
     !isReconnecting.value &&
     state.value.phase === 'round' &&
-    props.remainingMs !== null &&
+    state.value.playback !== null &&
     !isTimeUp.value &&
     status.value !== 'found',
 )
@@ -28,7 +28,7 @@ const placeholder = computed(() => {
   if (state.value.phase === 'revealed') return 'Song revealed'
   if (status.value === 'found') return 'Well done!'
   if (isReconnecting.value) return 'Reconnecting…'
-  if (props.remainingMs === null) return 'Get ready…'
+  if (!state.value.playback) return 'Get ready…'
   if (isTimeUp.value) return "Time's up!"
   return 'Type the title…'
 })
@@ -71,7 +71,7 @@ watch(
 
 <template>
   <form class="answer" @submit.prevent="handleSubmit">
-    <label class="question" :for="inputId">What's the title of the anime/series/movie?</label>
+    <label class="question" :for="inputId">What's the title of the anime/series/movie/game?</label>
     <div class="row">
       <input :id="inputId" ref="input" v-model="answer" class="input" :class="[status, { shake: isShaking }]"
         type="text" :placeholder="placeholder" :disabled="!canAnswer" :maxlength="MAX_ANSWER_LENGTH" autocomplete="off"

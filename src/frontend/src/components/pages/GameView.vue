@@ -26,6 +26,8 @@ const remainingMs = useCountdown(() => props.session.view)
 const secondsLeft = computed(() => (remainingMs.value === null ? null : Math.ceil(remainingMs.value / 1000)))
 const level = computed(() => (remainingMs.value ?? 0) / (state.value.settings.guessSeconds * 1000))
 
+const isWaitingForSong = computed(() => state.value.phase === 'round' && state.value.playback !== null && remainingMs.value === null)
+
 const heading = computed(() => {
   if (isRevealed.value && solo.value) return isFound.value ? 'You found it!' : 'Not found'
   if (isRevealed.value) return 'Now playing'
@@ -48,14 +50,16 @@ const heading = computed(() => {
           <LevelMeter :level="level" :is-urgent="secondsLeft <= 5" />
           <span class="seconds">{{ secondsLeft }}s</span>
         </div>
+        <p v-else-if="isWaitingForSong">{{ solo ? 'The timer starts with the song' : "The timer starts with everyone's song" }}</p>
       </div>
 
-      <MediaPlayer :playback="state.playback" :covered="!isRevealed">
-        <template #cover="{ isPlaying }">
+      <MediaPlayer :playback="state.playback" :covered="!isRevealed" @started="session.songStarted($event)">
+        <template #cover="{ isPlaying, hasStarted }">
           <div class="dancefloor"><DancingGirl class="girl" :is-playing="isPlaying" /></div>
           <div class="listen">
             <EqualizerBars :is-playing="isPlaying" />
             <p v-if="!state.playback">Waiting for the host to play the song…</p>
+            <p v-else-if="!hasStarted" class="cue">Song coming up…</p>
             <p v-else class="cue">{{ isPlaying ? 'Listen…' : 'Your guess?' }}</p>
           </div>
         </template>
