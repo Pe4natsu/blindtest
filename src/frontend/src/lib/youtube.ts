@@ -2,12 +2,16 @@
 
 export interface YTPlayer {
   loadVideoById(options: { videoId: string; startSeconds?: number; endSeconds?: number }): void
+  cuePlaylist(options: { listType: 'playlist'; list: string }): void
+  /** Video ids, once a playlist is cued. */
+  getPlaylist(): string[] | null
   playVideo(): void
   pauseVideo(): void
   stopVideo(): void
   seekTo(seconds: number, allowSeekAhead: boolean): void
   setVolume(volume: number): void
   getDuration(): number
+  getCurrentTime(): number
   getPlayerState(): number
   destroy(): void
 }

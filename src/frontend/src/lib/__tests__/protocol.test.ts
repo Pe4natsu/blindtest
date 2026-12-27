@@ -29,6 +29,7 @@ describe('parseClientMessage', () => {
     expect(parseClientMessage({ t: 'join', clientId: '', name: 'A' })).toBeNull()
     expect(parseClientMessage({ t: 'join', clientId: 'x'.repeat(65), name: 'A' })).toBeNull()
     expect(parseClientMessage({ t: 'answer', text: 3 })).toBeNull()
+    expect(parseClientMessage({ t: 'playing', id: '1' })).toBeNull()
     expect(parseClientMessage({ t: 'unknown' })).toBeNull()
   })
 })

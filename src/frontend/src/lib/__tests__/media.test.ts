@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { clampStart, urlStartTime, youtubeId } from '../media'
+import { clampStart, urlStartTime, youtubeId, youtubePlaylistId } from '../media'
 
 describe('youtubeId', () => {
   it('recognises YouTube links', () => {
@@ -38,5 +38,24 @@ describe('clampStart', () => {
     expect(clampStart(20, 85, 10)).toBe(20)
     expect(clampStart(20, 5, 10)).toBe(0)
     expect(clampStart(20, NaN, 10)).toBe(20)
+  })
+})
+
+describe('youtubePlaylistId', () => {
+  it('reads the playlist of a link', () => {
+    for (const url of [
+      'https://www.youtube.com/playlist?list=PLabc_-123',
+      'https://music.youtube.com/playlist?list=PLabc_-123',
+      'https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PLabc_-123&index=2',
+      'https://youtu.be/dQw4w9WgXcQ?list=PLabc_-123',
+    ]) {
+      expect(youtubePlaylistId(url), url).toBe('PLabc_-123')
+    }
+  })
+
+  it('refuses anything else', () => {
+    expect(youtubePlaylistId('https://www.youtube.com/watch?v=dQw4w9WgXcQ')).toBeNull()
+    expect(youtubePlaylistId('https://example.com/playlist?list=PLabc')).toBeNull()
+    expect(youtubePlaylistId('PLabc')).toBeNull()
   })
 })

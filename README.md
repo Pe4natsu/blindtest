@@ -10,22 +10,22 @@ A blind test to play alone or with friends, that runs entirely in the browser: a
 
 ## How a game works
 
-The home page is a short menu: **Solo mode**, **Multiplayer** (host or join a game) and **Song editor**.
+The home page is a short menu: **Solo mode**, **Multiplayer** (host or join a game), **Song editor** and **How to play**, a short tutorial.
 
 ### Multiplayer
 
 1. Choose **Multiplayer**, then **Host a game**. Pick a username and **Create a room**. Share the room code or the invite link, which is simply the site address followed by the code, e.g. `https://<user>.github.io/blindtest/K7M2Q`. The host's address bar shows it too.
    For a private game, give the room a **password** when creating it, or set one in the lobby. Players then need it to join, and a change applies to the next people who join. The password stays in the host's browser: it is never sent to players, and only a hash of it is saved, so it can't be shown again after a refresh.
 2. In the lobby, load a song list and adjust the settings (number of songs, snippet length, time to guess, typos allowed…), then **Start the game**.
-3. For each song the host clicks **Play**: every device plays a snippet and the guessing timer starts. Players type the title. Case, accents and punctuation don't matter, and typos are tolerated: up to 2 in titles of 5 to 9 characters, 4 in longer ones (two swapped letters count as one). A guess that is closer to another title of the song list is refused, so "Naruto" doesn't pass for "Boruto". Everyone can see who has found it.
-4. The host clicks **Reveal** to show the video and the answer, then **Next**.
+3. For each song the host clicks **Play**: every device plays a snippet, and the guessing timer starts once everyone's song is playing. YouTube may show some players an ad first, so the timer waits for them, up to 20 seconds. Those who already hear the song can answer meanwhile. Players type the title. Case, accents and punctuation don't matter, and typos are tolerated: up to 2 in titles of 5 to 9 characters, 4 in longer ones (two swapped letters count as one). A guess that is closer to another title of the song list is refused, so "Naruto" doesn't pass for "Boruto". Everyone can see who has found it. A song is worth 3 points when found in the first third of the timer, 2 in the second and 1 in the last. The ranking goes by points, and the results also show how many songs each player found. A player who has no idea can **Give up**, which ends their time for this song.
+4. Once every player has found the song, given up or run out of time, the host can click **Reveal** to show the video and the answer, then **Next**.
 5. At the end, the ranking is shown and the host can start a new game. The host can also click **End game** at any time: the ranking then counts only the songs played so far.
 
 Keep the host's tab open: closing it ends the room. Everyone, host included, can refresh the page and go straight back into the game: scores and the timer are kept. Players who lose their connection reconnect by themselves.
 
 ### Solo mode
 
-Choose the songs and options, then **Start the game**. Songs start by themselves, and the answer shows up once you find it, give up or run out of time. The game runs entirely in your browser, without the PeerJS server, and survives a page refresh.
+Choose the songs and options, then **Start the game**. Songs start by themselves, the timer waits for the end of any YouTube ad (up to a minute), and the answer shows up once you find it, give up or run out of time. The game runs entirely in your browser, without the PeerJS server, and survives a page refresh.
 
 ## Song lists
 
@@ -56,8 +56,7 @@ Or the shorthand dict: the key holds the answers separated by `_`, the value is 
 The host can load a list in the lobby from:
 
 - **the bundled list**: put it in `src/frontend/public/songs.json` and it is deployed with the site;
-- **a JSON file** from their computer;
-- **a URL**, e.g. the "raw" link of a GitHub Gist.
+- **a JSON file** from their computer.
 
 The last list used is remembered by the host's browser.
 
@@ -68,6 +67,7 @@ The last list used is remembered by the host's browser.
 - **Save as .json** downloads the list and uses it for your games. To deploy it with the site, put the file in `src/frontend/public/songs.json`.
 - **Use this list** uses it without downloading it.
 - **Open a .json file** and **New list** start from another list.
+- **List from playlist** starts a list from a public or unlisted YouTube playlist, with one song per video (YouTube gives the first 200 at most). Each answer is guessed from the video's title, so check them and add the other accepted answers. Videos that were removed, are private or can't be embedded are skipped.
 
 > Some YouTube videos (often official music videos) don't allow being embedded in other sites and won't play. `blindtest-songs validate --online` finds them.
 
@@ -100,7 +100,7 @@ To try multiplayer locally, open the dev server in two browser windows (one host
 
 ### Working on a screen
 
-While `npm run dev` runs, <http://localhost:5173/dev> shows every screen (home, song list, lobby, game, results, errors) with made-up players and songs: no room, no network, and a timer that stands still. The bar at the top chooses the screen, host, player or solo, the moment of the game and the number of players. The page updates as you save a file.
+While `npm run dev` runs, <http://localhost:5173/dev> shows every screen (home, tutorial, song list, lobby, game, results, errors) with made-up players and songs: no room, no network, and a timer that stands still. The bar at the top chooses the screen, host, player or solo, the moment of the game and the number of players. The page updates as you save a file.
 
 **Alt+click** anything to open the component it comes from in your code editor. These previews (`src/dev/`) are not part of the built site.
 
@@ -152,34 +152,3 @@ GitHub Pages can't route `/<repo>/<ROOM>` to the app, so the build also writes `
 - Browsers may block autoplay with sound until the page has been clicked. If a song doesn't start, a **Tap to play** button appears.
 - YouTube "error 5" means its player failed to play the video. The app retries twice with a fresh player. If it keeps failing, it is usually a browser extension (ad blocker, privacy shield): allow the site and youtube.com in it.
 - If a song's start is past the end of its YouTube video, YouTube plays the video from the beginning instead.
-
-## Updates
-
-### v1.0
-Rewrite as a static Vue app that can be hosted on GitHub Pages: no Python server anymore <br>
-Peer-to-peer multiplayer with room codes and invite links <br>
-Songs are YouTube or direct links streamed by each device <br>
-Song-list tools managed with uv (`validate`, `from-folders`) <br>
-Fairer answer checking: accents and punctuation ignored, short titles must be exact <br>
-New look inspired by CD packaging <br>
-Solo mode <br>
-Song-list editor in the app, saved as a .json file <br>
-Game settings in the lobby, ranking at the end, players can rejoin <br>
-
-### v0.3
-Add song counter <br>
-Add a metric to limit spelling mistakes' influence <br>
-Replace ``-`` by ``_`` so that ``-`` can be used with ``lst_songs.py``<br>
-
-### v0.2
-Add a timer and a penalty system <br>
-Trim answer to remove space at the beginning and at the end <br>
-Enable `Enter` key for submission <br>
-Remove user when the tab is closed/disconnected <br>
-When using ``lst_songs.py``, you can now set a limit per anime <br>
-
-### v0.1
-Works using <a href="https://ngrok.com/"> ngrok </a> and ``localhost`` if there is no device with a slow interaction (e.g. web browser too slow to load) <br>
-Caps don't matter <br>
-No ``:``, ``-`` or ``.`` will lead to a valid answer if you use ``lst_songs.py`` to create your songlist <br>
-Can submit multiple answer until you find the correct one <br>

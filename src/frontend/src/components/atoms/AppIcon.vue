@@ -9,6 +9,7 @@ const ICONS = {
   lock: { d: 'M2.5 7.5h11v7h-11ZM5 7.5V5a3 3 0 0 1 6 0v2.5', isStroke: true },
   volume: { d: 'M2 6h3l4-3.5v11L5 10H2ZM11.5 5.5a4 4 0 0 1 0 5', isStroke: true },
   solo: { d: 'M8 1.5a3.2 3.2 0 1 1 0 6.4 3.2 3.2 0 0 1 0-6.4ZM1.8 15a6.2 6.2 0 0 1 12.4 0Z' },
+  crown: { d: 'M1 3.5 4.7 7 8 1.5 11.3 7 15 3.5 13.6 11H2.4ZM2.4 12.3h11.2v2.2H2.4Z' },
   group: { d: 'M5.5 3a2.6 2.6 0 1 1 0 5.2 2.6 2.6 0 0 1 0-5.2ZM.4 14.5a5.1 5.1 0 0 1 10.2 0ZM11.4 4a2.2 2.2 0 1 1 0 4.4 2.2 2.2 0 0 1 0-4.4ZM12 14.5h3.7a4.3 4.3 0 0 0-5-4.6 6.6 6.6 0 0 1 1.3 4.6Z' },
   edit: { d: 'M1.5 14.5l1-4L11 2l3 3-8.5 8.5Z' },
   open: { d: 'M7 3H2.5v10.5H13V9M9.5 2H14v4.5M14 2 7 9', isStroke: true },
@@ -16,6 +17,7 @@ const ICONS = {
   back: { d: 'M8.5 2.5 3 8l5.5 5.5M3 8h11.5', isStroke: true },
   up: { d: 'M8 3l6 10H2Z' },
   down: { d: 'M8 13 2 3h12Z' },
+  help: { d: 'M4.8 5.2a3.2 3.2 0 1 1 4.6 2.9C8.4 8.6 8 9.2 8 10.6M8 12.6v2.2', isStroke: true },
   same: { d: 'M2 7h12v2.5H2Z' },
 } as const satisfies Record<string, { d: string; isStroke?: true }>
 

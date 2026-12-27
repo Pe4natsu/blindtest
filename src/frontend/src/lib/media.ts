@@ -19,6 +19,19 @@ export function youtubeId(url: string): string | null {
   return id && YOUTUBE_ID.test(id) ? id : null
 }
 
+/** Returns the playlist id of a YouTube link (a playlist, or a video opened from one), or null. */
+export function youtubePlaylistId(url: string): string | null {
+  let u: URL
+  try {
+    u = new URL(url)
+  } catch {
+    return null
+  }
+  if (!/^((www|m|music)\.)?(youtube\.com|youtu\.be)$/.test(u.hostname)) return null
+  const id = u.searchParams.get('list')
+  return id && /^[\w-]+$/.test(id) ? id : null
+}
+
 /** Reads a start time from a link's `t` or `start` parameter ("90", "90s", "1m30s"). */
 export function urlStartTime(url: string): number | undefined {
   let u: URL

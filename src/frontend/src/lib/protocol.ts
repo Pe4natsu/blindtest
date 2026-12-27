@@ -1,15 +1,22 @@
 /** Messages exchanged between the host's browser and the players' browsers over PeerJS. */
 
 export type Phase = 'lobby' | 'round' | 'revealed' | 'ended'
-export type PlayerStatus = 'idle' | 'found' | 'wrong'
+export type PlayerStatus = 'idle' | 'found' | 'wrong' | 'gaveUp'
+
+/** For a song found in the first third of the timer; one point less for each third after it. */
+export const MAX_POINTS = 3
 
 export interface PlayerInfo {
   id: string
   name: string
   score: number
+  /** Songs found in this game. */
+  foundCount: number
   status: PlayerStatus
-  /** Time between the first play of the song and the correct answer. */
+  /** Time between the moment the song started for this player and their correct answer. */
   foundAfterMs?: number
+  /** Points earned on the current song, once found. */
+  points?: number
   isHost: boolean
   connected: boolean
 }
@@ -58,8 +65,10 @@ export interface PublicState {
   totalRounds: number
   settings: Settings
   playback: Playback | null
-  /** Guessing time left when the state was sent; null until the song is first played. */
+  /** Guessing time left when the state was sent; null until the song has started for everyone. */
   guessRemainingMs: number | null
+  /** Nobody can answer the current song any more: every connected player found it, gave up or ran out of time. */
+  isEveryoneDone: boolean
   /** Accepted answers of the current song, only once it is revealed. */
   revealedAnswers: string[] | null
   /** The room asks for a password to join (the password itself is never sent). */
@@ -80,6 +89,9 @@ export type HostMessage =
 export type ClientMessage =
   | { t: 'join'; clientId: string; name: string; password: string; ticket: string }
   | { t: 'answer'; text: string }
+  | { t: 'giveUp' }
+  /** The song of playback `id` has started here: any ad before it is over. */
+  | { t: 'playing'; id: number }
   | { t: 'ping' }
 
 export const MAX_NAME_LENGTH = 24
@@ -99,6 +111,8 @@ export function parseClientMessage(raw: unknown): ClientMessage | null {
   if (msg.t === 'answer' && typeof msg.text === 'string') {
     return { t: 'answer', text: msg.text.slice(0, MAX_ANSWER_LENGTH) }
   }
+  if (msg.t === 'giveUp') return { t: 'giveUp' }
+  if (msg.t === 'playing' && typeof msg.id === 'number') return { t: 'playing', id: msg.id }
   if (msg.t === 'ping') return { t: 'ping' }
   return null
 }

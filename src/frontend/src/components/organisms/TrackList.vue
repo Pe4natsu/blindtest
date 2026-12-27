@@ -1,21 +1,24 @@
 <script setup lang="ts">
+import { plural } from '../../lib/plural'
 import type { PlayerInfo } from '../../lib/protocol'
 import AppIcon from '../atoms/AppIcon.vue'
+import FitText from '../atoms/FitText.vue'
 import PaperCard from '../molecules/PaperCard.vue'
 
-const props = defineProps<{ players: PlayerInfo[]; myId: string; showScores?: boolean }>()
+const props = defineProps<{ players: PlayerInfo[]; myId: string; showScores?: boolean; isTimeUp?: boolean }>()
 
-function role(player: PlayerInfo): string {
-  if (player.isHost) return player.id === props.myId ? 'Host, you' : 'Host'
-  return player.id === props.myId ? 'You' : ''
+function isOutOfTime(player: PlayerInfo): boolean {
+  return !!props.isTimeUp && (player.status === 'idle' || player.status === 'wrong')
 }
 
 function roundStatus(player: PlayerInfo): string {
   if (!player.connected) return 'Offline'
+  if (isOutOfTime(player)) return "Time's up"
   if (player.status === 'wrong') return 'Not found'
+  if (player.status === 'gaveUp') return 'Gave up'
   if (player.status !== 'found') return ''
   if (player.foundAfterMs === undefined) return 'Found it'
-  return `Found in ${(player.foundAfterMs / 1000).toFixed(1)} s`
+  return `Found in ${(player.foundAfterMs / 1000).toFixed(1)} s, +${player.points}`
 }
 </script>
 
@@ -27,16 +30,16 @@ function roundStatus(player: PlayerInfo): string {
     </div>
     <ol>
       <li v-for="(player, i) in players" :key="player.id" class="player"
-        :class="{ me: player.id === myId, offline: !player.connected }">
+        :class="{ me: player.id === myId, offline: !player.connected }" :aria-current="player.id === myId || undefined">
         <span class="number" aria-hidden="true">{{ String(i + 1).padStart(2, '0') }}</span>
-        <span class="name">{{ player.name }}</span>
-        <AppIcon v-if="player.status === 'found'" class="note" name="note" />
-        <span class="dots" aria-hidden="true" />
-        <span v-if="showScores" class="score" :aria-label="`Score: ${player.score}`">{{ player.score }}</span>
-        <span v-else class="label">{{ role(player) || 'Joined' }}</span>
-        <span v-if="showScores && (roundStatus(player) || role(player))" class="details">
-          <span v-if="role(player)">{{ role(player) }}</span>
-          <span v-if="roundStatus(player)" class="status" :class="player.connected && player.status">
+        <FitText class="name" :text="player.name">
+          <span v-if="player.isHost" class="host" role="img" aria-label="Host" title="Host"><AppIcon name="crown" /></span>
+          <span class="dots" aria-hidden="true" />
+        </FitText>
+        <span v-if="showScores" class="score">{{ plural(player.score, 'pt') }}</span>
+        <span v-else class="label">Joined</span>
+        <span v-if="showScores && roundStatus(player)" class="details">
+          <span class="status" :class="player.connected && (isOutOfTime(player) ? 'out' : player.status)">
             {{ roundStatus(player) }}
           </span>
         </span>
@@ -64,7 +67,7 @@ ol {
 
 .player {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: wrap; /* only the details go to a second line */
   align-items: baseline;
   column-gap: 8px;
   padding: 5px 10px;
@@ -86,9 +89,7 @@ ol {
 }
 
 .name {
-  max-width: 65%;
   font-weight: 700;
-  overflow-wrap: anywhere;
 }
 
 .offline .name {
@@ -96,38 +97,45 @@ ol {
   text-decoration: line-through;
 }
 
-.note {
+.host {
   align-self: center;
+  display: flex;
+  margin-left: 6px;
   color: var(--navy);
 }
 
 .dots {
   flex: 1;
-  min-width: 12px;
+  margin-left: 8px;
   border-bottom: 2px dotted var(--navy);
   transform: translateY(-4px);
 }
 
 .score {
+  white-space: nowrap;
   font-weight: 500;
 }
 
 .details {
   flex-basis: 100%;
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px;
   padding-left: 1.75rem;
   font-size: 0.75rem;
   color: var(--ink);
 }
 .status.found,
-.status.wrong {
+.status.wrong,
+.status.gaveUp,
+.status.out {
   padding: 1px 6px;
 }
 .status.found {
   background: var(--green);
+}
+.status.gaveUp,
+.status.out {
+  background: var(--ink);
+  color: var(--cream);
 }
 .status.wrong {
   background: var(--red);

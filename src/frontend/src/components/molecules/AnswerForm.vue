@@ -13,22 +13,26 @@ const isShaking = ref(false)
 
 const state = computed(() => props.session.view.state!)
 const status = computed(() => state.value.players.find((p) => p.id === props.session.view.myId)?.status)
+/** Alone, giving up reveals the song: that button is in the SoloDeck. */
+const room = computed(() => (props.session.role === 'solo' ? null : props.session))
 const isTimeUp = computed(() => props.remainingMs !== null && props.remainingMs <= 0)
 const isReconnecting = computed(() => props.session.view.status === 'reconnecting')
 const canAnswer = computed(
   () =>
     !isReconnecting.value &&
     state.value.phase === 'round' &&
-    props.remainingMs !== null &&
+    state.value.playback !== null &&
     !isTimeUp.value &&
-    status.value !== 'found',
+    status.value !== 'found' &&
+    status.value !== 'gaveUp',
 )
 
 const placeholder = computed(() => {
   if (state.value.phase === 'revealed') return 'Song revealed'
   if (status.value === 'found') return 'Well done!'
+  if (status.value === 'gaveUp') return 'You gave up'
   if (isReconnecting.value) return 'Reconnecting…'
-  if (props.remainingMs === null) return 'Get ready…'
+  if (!state.value.playback) return 'Get ready…'
   if (isTimeUp.value) return "Time's up!"
   return 'Type the title…'
 })
@@ -71,12 +75,13 @@ watch(
 
 <template>
   <form class="answer" @submit.prevent="handleSubmit">
-    <label class="question" :for="inputId">What's the title of the anime/series/movie?</label>
-    <div class="row">
+    <label class="question" :for="inputId">What's the title of the anime/series/movie/game?</label>
+    <div class="row" :class="{ 'can-give-up': room }">
       <input :id="inputId" ref="input" v-model="answer" class="input" :class="[status, { shake: isShaking }]"
         type="text" :placeholder="placeholder" :disabled="!canAnswer" :maxlength="MAX_ANSWER_LENGTH" autocomplete="off"
         enterkeyhint="send" />
       <BaseButton class="submit" type="submit" tone="pink" :disabled="!canAnswer || !answer.trim()">Submit</BaseButton>
+      <BaseButton v-if="room" class="give-up" :disabled="!canAnswer" @click="room.giveUp()">Give up</BaseButton>
     </div>
     <p class="message" :class="status" role="status">{{ message }}</p>
   </form>
@@ -121,8 +126,21 @@ watch(
   color: var(--ink);
 }
 
-.submit {
+.submit,
+.give-up {
   min-height: 50px;
+}
+
+/* Phones: the two buttons share a line under the answer. */
+@media (max-width: 480px) {
+  .can-give-up .input {
+    flex-basis: 100%;
+  }
+
+  .can-give-up .submit,
+  .can-give-up .give-up {
+    flex: 1;
+  }
 }
 
 .message {

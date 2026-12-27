@@ -25,7 +25,7 @@ function handleEnd(): void {
       <BaseButton :disabled="state.phase !== 'round' || state.playback === null" @click="host.play()">
         <AppIcon name="replay" />Replay
       </BaseButton>
-      <BaseButton :disabled="state.phase !== 'round'" @click="host.reveal()">
+      <BaseButton :disabled="!state.isEveryoneDone" @click="host.reveal()">
         <AppIcon name="reveal" />Reveal
       </BaseButton>
       <BaseButton :tone="isRevealed ? 'navy' : 'paper'" :disabled="!isRevealed" @click="host.next()">

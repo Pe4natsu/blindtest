@@ -6,6 +6,7 @@ import AppHeader from './components/organisms/AppHeader.vue'
 import HomeView from './components/pages/HomeView.vue'
 import SessionView from './components/pages/SessionView.vue'
 import SongEditorView from './components/pages/SongEditorView.vue'
+import TutorialView from './components/pages/TutorialView.vue'
 import { roomFromPath, showRoomInAddressBar } from './lib/route'
 import { clearSavedSession, loadLastJoin, loadSolo, saveLastJoin, takeSavedHost } from './lib/savedSession'
 import { ClientSession, HostSession, type Session } from './lib/session'
@@ -17,6 +18,7 @@ const initialCode = ref(roomFromPath(location.pathname, location.search))
 const session = shallowRef<Session | null>(null)
 /** The song list open in the editor, which then covers the home page, the solo setup or the host's lobby. */
 const editedList = shallowRef<StoredSongList | null>(null)
+const isTutorialOpen = ref(false)
 
 // Keep the room in the address bar while in a room, so it can be copied as an invite link.
 watch(
@@ -27,7 +29,8 @@ watch(
 async function run(local: SoloSession | HostSession): Promise<void> {
   session.value = local
   const list = restoreSongList() ?? (await loadBundledSongList())
-  if (list && session.value === local) local.setSongs(list.songs, list.source)
+  // The host may have loaded their own list in the meantime: keep it.
+  if (list && session.value === local && local.songs.value.length === 0) local.setSongs(list.songs, list.source)
 }
 
 function hostGame(name: string, password: string): void {
@@ -81,6 +84,7 @@ if (savedHost) {
 }
 
 const leaveLabel = computed(() => {
+  if (isTutorialOpen.value) return 'Back to menu'
   if (!session.value || editedList.value) return undefined
   return session.value.role === 'solo' ? 'Back to menu' : 'Leave room'
 })
@@ -91,6 +95,10 @@ function isHostingOthers(): boolean {
 }
 
 function leave(): void {
+  if (isTutorialOpen.value) {
+    isTutorialOpen.value = false
+    return
+  }
   if (isHostingOthers() && !confirm('Leaving closes the room for every player. Leave anyway?')) return
   const phase = session.value?.role === 'solo' && session.value.view.state?.phase
   if ((phase === 'round' || phase === 'revealed') && !confirm('Quit this game? Your score will be lost.')) return
@@ -131,6 +139,7 @@ onBeforeUnmount(() => {
   <p v-if="session?.view.status === 'reconnecting'" class="notice" role="status">Connection lost. Reconnecting…</p>
   <main>
     <SongEditorView v-if="editedList" :list="editedList" @apply="applySongs" @close="editedList = null" />
+    <TutorialView v-else-if="isTutorialOpen" @close="isTutorialOpen = false" />
     <HomeView
       v-else-if="!session"
       :initial-code="initialCode"
@@ -138,6 +147,7 @@ onBeforeUnmount(() => {
       @host="hostGame"
       @join="joinGame"
       @edit-songs="editSongs"
+      @tutorial="isTutorialOpen = true"
     />
     <ErrorBanner
       v-else-if="session.view.error"

@@ -7,10 +7,15 @@ const songs = [
   { url: 'https://a/2.mp3', answers: ['Naruto Shippuden', 'Naruto'], start: 0 },
 ]
 
+function hearSong(session: SoloSession): void {
+  session.songStarted(session.view.state!.playback!.id)
+}
+
 function startGame(): SoloSession {
   const session = new SoloSession()
   session.setSongs(songs, 'test')
   session.start()
+  hearSong(session)
   return session
 }
 
@@ -37,12 +42,12 @@ describe('SoloSession', () => {
     session.submit('bleach')
     expect(session.view.state).toMatchObject({ phase: 'round' })
     session.submit('naruto')
-    expect(session.view.state).toMatchObject({ phase: 'revealed', players: [{ score: 1 }] })
+    expect(session.view.state).toMatchObject({ phase: 'revealed', players: [{ score: 3 }] })
     session.next()
     expect(session.view.state).toMatchObject({ phase: 'round', round: 2, playback: { reveal: false } })
     session.reveal()
     session.next()
-    expect(session.view.state).toMatchObject({ phase: 'ended', totalRounds: 2, players: [{ score: 1 }] })
+    expect(session.view.state).toMatchObject({ phase: 'ended', totalRounds: 2, players: [{ score: 3 }] })
   })
 
   it('reveals the song when the time is up', () => {
@@ -51,6 +56,21 @@ describe('SoloSession', () => {
     expect(session.view.state?.phase).toBe('round')
     vi.advanceTimersByTime(1_100)
     expect(session.view.state).toMatchObject({ phase: 'revealed', players: [{ score: 0 }] })
+  })
+
+  it('starts the timer with the song, or after a minute', () => {
+    const session = startGame()
+    session.reveal()
+    session.next()
+    vi.advanceTimersByTime(40_000) // a long ad
+    expect(session.view.state).toMatchObject({ phase: 'round', guessRemainingMs: null })
+    hearSong(session)
+    expect(session.view.state).toMatchObject({ phase: 'round', guessRemainingMs: 30_000 })
+    session.endGame()
+
+    session.start()
+    vi.advanceTimersByTime(60_000)
+    expect(session.view.state).toMatchObject({ phase: 'round', guessRemainingMs: 30_000 })
   })
 
   it('takes a game up again after a refresh, even past the end of the timer', () => {

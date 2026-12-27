@@ -14,6 +14,7 @@ const emit = defineEmits<{
   host: [name: string, password: string]
   join: [code: string, name: string, password: string]
   editSongs: []
+  tutorial: []
 }>()
 
 // An invite link goes straight to the join form.
@@ -32,11 +33,12 @@ watch(step, async () => {
 <template>
   <div class="home">
     <HomeCover class="art" />
-    <div ref="panel" class="panel">
+    <div ref="panel" class="panel" :class="{ menu: step === 'menu' }">
       <template v-if="step === 'menu'">
         <MenuButton icon="solo" title="Solo mode" hint="Play on your own" tone="pink" @click="emit('solo')" />
         <MenuButton icon="group" title="Multiplayer" hint="Play with friends" tone="navy" @click="step = 'multiplayer'" />
         <MenuButton icon="edit" title="Song editor" hint="Choose songs and answers" tone="paper" @click="emit('editSongs')" />
+        <MenuButton icon="help" title="How to play" hint="Learn the game in a minute" tone="pink" @click="emit('tutorial')" />
       </template>
       <template v-else-if="step === 'multiplayer'">
         <MenuButton icon="note" title="Host a game" hint="Create a room and invite friends" tone="navy" @click="step = 'host'" />
@@ -85,12 +87,25 @@ watch(step, async () => {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-@media (max-width: 640px) and (max-height: 540px) {
+@media (max-width: 640px) and (max-height: 600px) {
   .art {
     display: none;
   }
   .panel {
     gap: 8px;
+  }
+}
+/* Phone held sideways. */
+@media (min-width: 520px) and (max-height: 380px) {
+  .home {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .art {
+    display: none;
+  }
+  .menu {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 </style>

@@ -2,15 +2,13 @@
 import { computed, ref } from 'vue'
 import type { LocalSession } from '../../lib/localSession'
 import { loadBundledSongList, saveSongList } from '../../lib/songStore'
-import { countTitles, loadSongListFromFile, loadSongListFromUrl, type Song } from '../../lib/songs'
+import { countTitles, loadSongListFromFile, type Song } from '../../lib/songs'
 import BaseButton from '../atoms/BaseButton.vue'
 import JsonFileButton from '../molecules/JsonFileButton.vue'
-import TextField from '../molecules/TextField.vue'
 
 const props = defineProps<{ host: LocalSession }>()
 const emit = defineEmits<{ edit: [] }>()
 
-const songUrl = ref(localStorage.getItem('blindtest.songUrl') ?? '')
 const error = ref<string | null>(null)
 const isLoading = ref(false)
 
@@ -36,13 +34,6 @@ async function useSongs(load: () => Promise<{ songs: Song[]; source: string } | 
 function handleFile(file: File): void {
   void useSongs(async () => ({ songs: await loadSongListFromFile(file), source: file.name }))
 }
-
-function handleUrl(): void {
-  const url = songUrl.value.trim()
-  if (!url) return
-  localStorage.setItem('blindtest.songUrl', url)
-  void useSongs(async () => ({ songs: await loadSongListFromUrl(url), source: url }))
-}
 </script>
 
 <template>
@@ -59,10 +50,6 @@ function handleUrl(): void {
       <JsonFileButton :disabled="isLoading" @pick="handleFile">Load a JSON file</JsonFileButton>
       <BaseButton size="small" :disabled="isLoading" @click="emit('edit')">Edit the list</BaseButton>
     </div>
-    <form class="url" @submit.prevent="handleUrl">
-      <TextField v-model="songUrl" label="Or from a link" type="url" placeholder="https://…/songs.json" />
-      <BaseButton type="submit" :disabled="isLoading || !songUrl.trim()">Load link</BaseButton>
-    </form>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
   </section>
 </template>
@@ -75,11 +62,5 @@ function handleUrl(): void {
 }
 strong {
   font-weight: 500;
-}
-.url {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: end;
-  gap: 10px;
 }
 </style>

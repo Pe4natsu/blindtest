@@ -8,9 +8,9 @@ export interface RankedPlayer {
   moved: number
 }
 
-/** The final chart. A song is worth one point, so the last answer tells the score before it. */
+/** The final chart. The points of the last song tell the score before it. */
 export function rankPlayers(players: PlayerInfo[]): RankedPlayer[] {
-  const before = (p: PlayerInfo) => p.score - (p.status === 'found' ? 1 : 0)
+  const before = (p: PlayerInfo) => p.score - (p.points ?? 0)
   const rankBy = (score: (p: PlayerInfo) => number, player: PlayerInfo) =>
     players.filter((p) => score(p) > score(player)).length + 1
 

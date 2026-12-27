@@ -2,6 +2,7 @@
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { clampStart, youtubeId } from '../../lib/media'
 import type { Playback } from '../../lib/protocol'
+import { SongDetector } from '../../lib/songDetector'
 import { YT_PLAYING, describeYouTubeError, loadYouTubeApi, type YTPlayer } from '../../lib/youtube'
 import AppIcon from '../atoms/AppIcon.vue'
 import BaseButton from '../atoms/BaseButton.vue'
@@ -11,12 +12,15 @@ const props = defineProps<{
   /** Hides the picture (but not the sound) while players are guessing. */
   covered: boolean
 }>()
+const emit = defineEmits<{ started: [playbackId: number] }>()
 
 const videoEl = ref<HTMLVideoElement>()
 const ytHost = ref<HTMLDivElement>()
 const kind = ref<'file' | 'youtube'>('file')
 const blocked = ref(false)
 const isPlaying = ref(false)
+/** The song itself has started: any ad before it is over. Also set when the song can't be played. */
+const hasStarted = ref(false)
 const error = ref<string | null>(null)
 const volume = ref(Number(localStorage.getItem('blindtest.volume') ?? 80))
 
@@ -24,11 +28,15 @@ const volume = ref(Number(localStorage.getItem('blindtest.volume') ?? 80))
 let token = 0
 let pauseTimer: ReturnType<typeof setTimeout> | undefined
 let blockedTimer: ReturnType<typeof setTimeout> | undefined
+let detectTimer: ReturnType<typeof setInterval> | undefined
 let yt: YTPlayer | null = null
 let ytReady: Promise<YTPlayer> | null = null
 
 /** Error 5 ("HTML5 player error") is often transient: rebuild the player and try again. */
 const YT_MAX_RETRIES = 2
+/** An ad starts at 0: a song starting later can be told from it (see SongDetector). */
+const YT_MIN_START_S = 1
+const DETECT_INTERVAL_MS = 200
 
 interface YouTubePlayback {
   token: number
@@ -36,6 +44,7 @@ interface YouTubePlayback {
   playback: Playback
   /** Anything (the song or an ad) has played, so autoplay is not blocked. */
   started: boolean
+  detector: SongDetector
   retries: number
 }
 let ytPending: YouTubePlayback | null = null
@@ -43,11 +52,19 @@ let ytPending: YouTubePlayback | null = null
 function stopAll(): void {
   clearTimeout(pauseTimer)
   clearTimeout(blockedTimer)
+  clearInterval(detectTimer)
   videoEl.value?.pause()
   yt?.pauseVideo()
   ytPending = null
   blocked.value = false
   isPlaying.value = false
+}
+
+function markStarted(): void {
+  clearInterval(detectTimer)
+  if (hasStarted.value || !props.playback) return
+  hasStarted.value = true
+  if (!props.playback.reveal) emit('started', props.playback.id)
 }
 
 function schedulePause(seconds: number, t: number): void {
@@ -63,6 +80,7 @@ function start(playback: Playback | null): void {
   const t = ++token
   stopAll()
   error.value = null
+  hasStarted.value = false
   if (!playback) return
   const id = youtubeId(playback.url)
   kind.value = id ? 'youtube' : 'file'
@@ -95,6 +113,11 @@ function playFile(playback: Playback, t: number): void {
   } else {
     video.addEventListener('loadedmetadata', begin, { once: true })
   }
+}
+
+function onVideoPlaying(): void {
+  isPlaying.value = true
+  markStarted()
 }
 
 function onVideoError(): void {
@@ -138,9 +161,10 @@ async function playYouTube(videoId: string, playback: Playback, t: number, retri
     return
   }
   if (t !== token) return
-  ytPending = { token: t, videoId, playback, started: false, retries }
+  const start = Math.max(YT_MIN_START_S, playback.start)
+  ytPending = { token: t, videoId, playback, started: false, detector: new SongDetector(start, playback.seconds), retries }
   player.setVolume(volume.value)
-  loadSnippet(player, videoId, playback.start, playback.seconds)
+  loadSnippet(player, videoId, start, playback.seconds)
   // If nothing plays after a few seconds, the browser most likely blocked autoplay.
   clearTimeout(blockedTimer)
   blockedTimer = setTimeout(() => {
@@ -167,6 +191,16 @@ function onYouTubeState(state: number): void {
     blocked.value = false
     clearTimeout(blockedTimer)
   }
+  if (state === YT_PLAYING && !hasStarted.value) {
+    detectSong()
+    clearInterval(detectTimer)
+    detectTimer = setInterval(detectSong, DETECT_INTERVAL_MS)
+  }
+}
+
+function detectSong(): void {
+  if (!yt || !ytPending || !isPlaying.value) return
+  if (ytPending.detector.isSong(yt.getCurrentTime(), yt.getDuration(), Date.now())) markStarted()
 }
 
 function onYouTubeError(code: number): void {
@@ -208,6 +242,8 @@ watch(
   () => props.playback?.id,
   () => start(props.playback),
 )
+// Nobody should wait for a song that can't be played.
+watch(error, (value) => value && markStarted())
 watch(volume, (v) => {
   localStorage.setItem('blindtest.volume', String(v))
   if (videoEl.value) videoEl.value.volume = v / 100
@@ -229,12 +265,12 @@ onBeforeUnmount(() => {
         ref="videoEl"
         playsinline
         preload="auto"
-        @playing="isPlaying = true"
+        @playing="onVideoPlaying"
         @pause="isPlaying = false"
         @error="onVideoError"
       />
       <div v-show="kind === 'youtube'" ref="ytHost" class="yt-host" />
-      <div v-if="covered" class="cover"><slot name="cover" :is-playing="isPlaying" /></div>
+      <div v-if="covered" class="cover"><slot name="cover" :is-playing="isPlaying && hasStarted" :has-started="hasStarted" /></div>
       <div v-if="blocked" class="blocked">
         <BaseButton tone="pink" size="large" @click="resume"><AppIcon name="play" />Tap to play</BaseButton>
       </div>

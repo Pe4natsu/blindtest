@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest'
 import type { PlayerInfo } from '../protocol'
 import { rankPlayers } from '../ranking'
 
-function player(name: string, score: number, status: PlayerInfo['status'] = 'idle'): PlayerInfo {
-  return { id: name, name, score, status, isHost: false, connected: true }
+function player(name: string, score: number, points?: number): PlayerInfo {
+  return { id: name, name, score, foundCount: 0, status: points ? 'found' : 'idle', points, isHost: false, connected: true }
 }
 
 function chart(players: PlayerInfo[]) {
@@ -21,8 +21,8 @@ describe('rankPlayers', () => {
   })
 
   it('shows the places won and lost on the last song', () => {
-    // Before the last song: a 2, b 2, c 1. Only b and c found it.
-    expect(chart([player('a', 2, 'wrong'), player('b', 3, 'found'), player('c', 2, 'found')])).toEqual([
+    // Before the last song: a 4, b 4, c 2. Only b and c found it.
+    expect(chart([player('a', 4), player('b', 7, 3), player('c', 4, 2)])).toEqual([
       ['b', 1, 0],
       ['a', 2, -1],
       ['c', 2, 1],
