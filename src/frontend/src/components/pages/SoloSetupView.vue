@@ -4,8 +4,8 @@ import type { SoloSession } from '../../lib/session/soloSession'
 import AppIcon from '../atoms/common/AppIcon.vue'
 import BaseButton from '../atoms/common/BaseButton.vue'
 import ObiCard from '../molecules/common/ObiCard.vue'
-import SettingsPanel from '../organisms/SettingsPanel.vue'
-import SongListPanel from '../organisms/SongListPanel.vue'
+import SettingsPanel from '../organisms/lobby/SettingsPanel.vue'
+import SongListPanel from '../organisms/songs/SongListPanel.vue'
 
 const props = defineProps<{ session: SoloSession }>()
 const emit = defineEmits<{ editSongs: [] }>()

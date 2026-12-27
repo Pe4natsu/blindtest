@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, reactive, shallowRef, watch } from 'vue'
 import ErrorBanner from '../components/molecules/common/ErrorBanner.vue'
-import AppHeader from '../components/organisms/AppHeader.vue'
+import AppHeader from '../components/organisms/common/AppHeader.vue'
 import HomeView from '../components/pages/HomeView.vue'
 import SessionView from '../components/pages/SessionView.vue'
 import SongEditorView from '../components/pages/SongEditorView.vue'

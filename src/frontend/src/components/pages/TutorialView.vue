@@ -8,7 +8,7 @@ import DancingGirl from '../atoms/game/DancingGirl.vue'
 import EqualizerBars from '../atoms/game/EqualizerBars.vue'
 import ObiCard from '../molecules/common/ObiCard.vue'
 import PracticeAnswer from '../molecules/game/PracticeAnswer.vue'
-import TrackList from '../organisms/TrackList.vue'
+import TrackList from '../organisms/game/TrackList.vue'
 
 const emit = defineEmits<{ close: [] }>()
 

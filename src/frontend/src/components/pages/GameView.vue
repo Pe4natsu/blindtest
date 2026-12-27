@@ -10,8 +10,8 @@ import HostDeck from '../molecules/game/HostDeck.vue'
 import ObiCard from '../molecules/common/ObiCard.vue'
 import SoloDeck from '../molecules/game/SoloDeck.vue'
 import SoloScore from '../molecules/game/SoloScore.vue'
-import MediaPlayer from '../organisms/MediaPlayer.vue'
-import TrackList from '../organisms/TrackList.vue'
+import MediaPlayer from '../organisms/game/MediaPlayer.vue'
+import TrackList from '../organisms/game/TrackList.vue'
 
 const props = defineProps<{ session: Session }>()
 

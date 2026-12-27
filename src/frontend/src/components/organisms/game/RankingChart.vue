@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { plural } from '../../lib/plural'
-import type { RankedPlayer } from '../../lib/game/ranking'
-import AppIcon, { type IconName } from '../atoms/common/AppIcon.vue'
-import ChartDisc from '../atoms/game/ChartDisc.vue'
+import { plural } from '../../../lib/plural'
+import type { RankedPlayer } from '../../../lib/game/ranking'
+import AppIcon, { type IconName } from '../../atoms/common/AppIcon.vue'
+import ChartDisc from '../../atoms/game/ChartDisc.vue'
 
 defineProps<{ ranking: RankedPlayer[]; myId: string }>()
 

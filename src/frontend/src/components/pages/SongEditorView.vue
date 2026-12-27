@@ -10,7 +10,7 @@ import JsonFileButton from '../molecules/songs/JsonFileButton.vue'
 import ObiCard from '../molecules/common/ObiCard.vue'
 import PlaylistForm from '../molecules/songs/PlaylistForm.vue'
 import SaveBar from '../molecules/songs/SaveBar.vue'
-import SongRows from '../organisms/SongRows.vue'
+import SongRows from '../organisms/songs/SongRows.vue'
 
 const props = defineProps<{ list: StoredSongList }>()
 const emit = defineEmits<{ apply: [list: StoredSongList]; close: [] }>()

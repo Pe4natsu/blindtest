@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
-import { PAGE_SIZES, usePagination } from '../../composables/usePagination'
-import { draftProblem, isBlank, type SongDraft } from '../../lib/songs/songDraft'
-import PageNav from '../molecules/common/PageNav.vue'
-import SongRow from '../molecules/songs/SongRow.vue'
-import TextField from '../molecules/common/TextField.vue'
+import { PAGE_SIZES, usePagination } from '../../../composables/usePagination'
+import { draftProblem, isBlank, type SongDraft } from '../../../lib/songs/songDraft'
+import PageNav from '../../molecules/common/PageNav.vue'
+import SongRow from '../../molecules/songs/SongRow.vue'
+import TextField from '../../molecules/common/TextField.vue'
 
 /** The songs being edited, one page at a time. */
 const props = defineProps<{ drafts: SongDraft[]; showProblems: boolean }>()

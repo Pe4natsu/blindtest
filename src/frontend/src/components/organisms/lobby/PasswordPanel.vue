@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { MAX_PASSWORD_LENGTH } from '../../lib/session/protocol'
-import type { HostSession } from '../../lib/session/session'
-import BaseButton from '../atoms/common/BaseButton.vue'
-import PaperCard from '../molecules/common/PaperCard.vue'
-import TextField from '../molecules/common/TextField.vue'
+import { MAX_PASSWORD_LENGTH } from '../../../lib/session/protocol'
+import type { HostSession } from '../../../lib/session/session'
+import BaseButton from '../../atoms/common/BaseButton.vue'
+import PaperCard from '../../molecules/common/PaperCard.vue'
+import TextField from '../../molecules/common/TextField.vue'
 
 const props = defineProps<{ host: HostSession }>()
 

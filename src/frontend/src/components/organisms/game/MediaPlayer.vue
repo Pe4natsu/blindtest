@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { useAdSkip } from '../../composables/useAdSkip'
-import { AdDetector } from '../../lib/videos/adDetector'
-import { clampStart, youtubeId } from '../../lib/videos/media'
-import type { Playback } from '../../lib/session/protocol'
-import { SongDetector } from '../../lib/videos/songDetector'
-import { YT_PLAYING, describeYouTubeError, loadYouTubeApi, type YTPlayer } from '../../lib/videos/youtube'
-import AdPrompt from '../atoms/game/AdPrompt.vue'
-import AppIcon from '../atoms/common/AppIcon.vue'
-import BaseButton from '../atoms/common/BaseButton.vue'
+import { useAdSkip } from '../../../composables/useAdSkip'
+import { AdDetector } from '../../../lib/videos/adDetector'
+import { clampStart, youtubeId } from '../../../lib/videos/media'
+import type { Playback } from '../../../lib/session/protocol'
+import { SongDetector } from '../../../lib/videos/songDetector'
+import { YT_PLAYING, describeYouTubeError, loadYouTubeApi, type YTPlayer } from '../../../lib/videos/youtube'
+import AdPrompt from '../../atoms/game/AdPrompt.vue'
+import AppIcon from '../../atoms/common/AppIcon.vue'
+import BaseButton from '../../atoms/common/BaseButton.vue'
 
 const props = defineProps<{
   playback: Playback | null

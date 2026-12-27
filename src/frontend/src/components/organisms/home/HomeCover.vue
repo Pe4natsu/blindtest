@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import cover from '../../assets/bg-ai.png'
+import cover from '../../../assets/bg-ai.png'
 
 const version: string = import.meta.env.VITE_APP_VERSION
 </script>

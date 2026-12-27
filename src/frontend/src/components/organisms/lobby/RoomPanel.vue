@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, ref, useTemplateRef } from 'vue'
-import { roomUrl } from '../../lib/session/route'
-import AppIcon from '../atoms/common/AppIcon.vue'
-import BaseButton from '../atoms/common/BaseButton.vue'
-import TextField from '../molecules/common/TextField.vue'
+import { roomUrl } from '../../../lib/session/route'
+import AppIcon from '../../atoms/common/AppIcon.vue'
+import BaseButton from '../../atoms/common/BaseButton.vue'
+import TextField from '../../molecules/common/TextField.vue'
 
 const props = defineProps<{ roomCode: string; isLocked: boolean }>()
 

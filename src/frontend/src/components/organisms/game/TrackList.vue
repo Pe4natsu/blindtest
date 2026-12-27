@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { plural } from '../../lib/plural'
-import type { PlayerInfo } from '../../lib/session/protocol'
-import AppIcon from '../atoms/common/AppIcon.vue'
-import FitText from '../atoms/common/FitText.vue'
-import PaperCard from '../molecules/common/PaperCard.vue'
+import { plural } from '../../../lib/plural'
+import type { PlayerInfo } from '../../../lib/session/protocol'
+import AppIcon from '../../atoms/common/AppIcon.vue'
+import FitText from '../../atoms/common/FitText.vue'
+import PaperCard from '../../molecules/common/PaperCard.vue'
 
 const props = defineProps<{ players: PlayerInfo[]; myId: string; showScores?: boolean; isTimeUp?: boolean }>()
 

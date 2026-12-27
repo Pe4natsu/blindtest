@@ -9,7 +9,7 @@ import BackButton from '../atoms/common/BackButton.vue'
 import BaseButton from '../atoms/common/BaseButton.vue'
 import ObiCard from '../molecules/common/ObiCard.vue'
 import PaperCard from '../molecules/common/PaperCard.vue'
-import RankingChart from '../organisms/RankingChart.vue'
+import RankingChart from '../organisms/game/RankingChart.vue'
 
 const props = defineProps<{ session: Session }>()
 

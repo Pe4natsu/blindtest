@@ -4,7 +4,7 @@ import BackButton from '../atoms/common/BackButton.vue'
 import HostForm from '../molecules/home/HostForm.vue'
 import JoinForm from '../molecules/home/JoinForm.vue'
 import MenuButton from '../molecules/home/MenuButton.vue'
-import HomeCover from '../organisms/HomeCover.vue'
+import HomeCover from '../organisms/home/HomeCover.vue'
 
 type Step = 'menu' | 'multiplayer' | 'host' | 'join'
 
