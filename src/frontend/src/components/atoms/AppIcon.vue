@@ -16,6 +16,7 @@ const ICONS = {
   back: { d: 'M8.5 2.5 3 8l5.5 5.5M3 8h11.5', isStroke: true },
   up: { d: 'M8 3l6 10H2Z' },
   down: { d: 'M8 13 2 3h12Z' },
+  help: { d: 'M4.8 5.2a3.2 3.2 0 1 1 4.6 2.9C8.4 8.6 8 9.2 8 10.6M8 12.6v2.2', isStroke: true },
   same: { d: 'M2 7h12v2.5H2Z' },
 } as const satisfies Record<string, { d: string; isStroke?: true }>
 

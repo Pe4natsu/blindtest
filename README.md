@@ -10,7 +10,7 @@ A blind test to play alone or with friends, that runs entirely in the browser: a
 
 ## How a game works
 
-The home page is a short menu: **Solo mode**, **Multiplayer** (host or join a game) and **Song editor**.
+The home page is a short menu: **Solo mode**, **Multiplayer** (host or join a game), **Song editor** and **How to play**, a short tutorial.
 
 ### Multiplayer
 
@@ -100,7 +100,7 @@ To try multiplayer locally, open the dev server in two browser windows (one host
 
 ### Working on a screen
 
-While `npm run dev` runs, <http://localhost:5173/dev> shows every screen (home, song list, lobby, game, results, errors) with made-up players and songs: no room, no network, and a timer that stands still. The bar at the top chooses the screen, host, player or solo, the moment of the game and the number of players. The page updates as you save a file.
+While `npm run dev` runs, <http://localhost:5173/dev> shows every screen (home, tutorial, song list, lobby, game, results, errors) with made-up players and songs: no room, no network, and a timer that stands still. The bar at the top chooses the screen, host, player or solo, the moment of the game and the number of players. The page updates as you save a file.
 
 **Alt+click** anything to open the component it comes from in your code editor. These previews (`src/dev/`) are not part of the built site.
 

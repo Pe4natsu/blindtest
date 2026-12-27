@@ -108,7 +108,7 @@ p {
 (max-height: 500px) {
   img {
     aspect-ratio: 4 / 3;
-    max-height: 40dvh;
+    max-height: min(40dvh, 100dvh - 390px); /* leaves room for the menu below it */
   }
 
   .band {

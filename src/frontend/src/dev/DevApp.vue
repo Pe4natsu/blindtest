@@ -5,12 +5,14 @@ import AppHeader from '../components/organisms/AppHeader.vue'
 import HomeView from '../components/pages/HomeView.vue'
 import SessionView from '../components/pages/SessionView.vue'
 import SongEditorView from '../components/pages/SongEditorView.vue'
+import TutorialView from '../components/pages/TutorialView.vue'
 import type { Session } from '../lib/session'
 import { createDevSession, DEV_SONGS, MAX_DEV_PLAYERS, ROLES, STAGES, type Role, type Stage } from './devSession'
 import { openInEditor, useAltClickToOpen } from './openSource'
 
 const SCREENS = {
   home: { label: 'Home', file: 'components/pages/HomeView.vue' },
+  tutorial: { label: 'Tutorial', file: 'components/pages/TutorialView.vue' },
   songs: { label: 'Song list', file: 'components/pages/SongEditorView.vue' },
   lobby: { label: 'Lobby', file: 'components/pages/LobbyView.vue' },
   game: { label: 'Game', file: 'components/pages/GameView.vue' },
@@ -93,7 +95,8 @@ useAltClickToOpen()
 
   <AppHeader :leave-label="session ? (options.role === 'solo' ? 'Back to menu' : 'Leave room') : undefined" />
   <main :key="viewKey">
-    <HomeView v-if="current === 'home'" initial-code="" @edit-songs="show('songs')" />
+    <HomeView v-if="current === 'home'" initial-code="" @edit-songs="show('songs')" @tutorial="show('tutorial')" />
+    <TutorialView v-else-if="current === 'tutorial'" @close="show('home')" />
     <SongEditorView
       v-else-if="current === 'songs'"
       :list="{ songs: DEV_SONGS, source: 'made-up songs' }"
