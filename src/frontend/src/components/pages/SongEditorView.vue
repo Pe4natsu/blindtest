@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import { useSongEditor } from '../../composables/useSongEditor'
-import { loadPlaylist, type Playlist } from '../../lib/playlist'
-import { downloadSongList, fileNameFor, isBlank } from '../../lib/songDraft'
-import type { StoredSongList } from '../../lib/songStore'
-import { loadSongListFromFile } from '../../lib/songs'
-import BaseButton from '../atoms/BaseButton.vue'
-import JsonFileButton from '../molecules/JsonFileButton.vue'
-import ObiCard from '../molecules/ObiCard.vue'
-import PlaylistForm from '../molecules/PlaylistForm.vue'
-import SaveBar from '../molecules/SaveBar.vue'
-import SongRows from '../organisms/SongRows.vue'
+import { loadPlaylist, type Playlist } from '../../lib/songs/playlist'
+import { downloadSongList, fileNameFor, isBlank } from '../../lib/songs/songDraft'
+import type { StoredSongList } from '../../lib/songs/songStore'
+import { loadSongListFromFile } from '../../lib/songs/songs'
+import BaseButton from '../atoms/common/BaseButton.vue'
+import JsonFileButton from '../molecules/songs/JsonFileButton.vue'
+import ObiCard from '../molecules/common/ObiCard.vue'
+import PlaylistForm from '../molecules/songs/PlaylistForm.vue'
+import SaveBar from '../molecules/songs/SaveBar.vue'
+import SongRows from '../organisms/songs/SongRows.vue'
 
 const props = defineProps<{ list: StoredSongList }>()
 const emit = defineEmits<{ apply: [list: StoredSongList]; close: [] }>()

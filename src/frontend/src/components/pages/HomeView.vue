@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { nextTick, ref, useTemplateRef, watch } from 'vue'
-import BackButton from '../atoms/BackButton.vue'
-import HostForm from '../molecules/HostForm.vue'
-import JoinForm from '../molecules/JoinForm.vue'
-import MenuButton from '../molecules/MenuButton.vue'
-import HomeCover from '../organisms/HomeCover.vue'
+import BackButton from '../atoms/common/BackButton.vue'
+import HostForm from '../molecules/home/HostForm.vue'
+import JoinForm from '../molecules/home/JoinForm.vue'
+import MenuButton from '../molecules/home/MenuButton.vue'
+import HomeCover from '../organisms/home/HomeCover.vue'
 
 type Step = 'menu' | 'multiplayer' | 'host' | 'join'
 
@@ -81,7 +81,7 @@ watch(step, async () => {
     gap: 14px;
   }
 }
-/* The cover goes above the menu, or away when the menu would not fit below it. */
+/* The cover goes above the menu, or shrinks to the version below it when both would not fit. */
 @media (max-width: 640px) {
   .home {
     grid-template-columns: minmax(0, 1fr);
@@ -89,7 +89,7 @@ watch(step, async () => {
 }
 @media (max-width: 640px) and (max-height: 600px) {
   .art {
-    display: none;
+    order: 1;
   }
   .panel {
     gap: 8px;
@@ -101,7 +101,7 @@ watch(step, async () => {
     grid-template-columns: minmax(0, 1fr);
   }
   .art {
-    display: none;
+    order: 1;
   }
   .menu {
     display: grid;

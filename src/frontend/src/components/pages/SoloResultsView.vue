@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { plural } from '../../lib/plural'
-import { MAX_POINTS } from '../../lib/protocol'
-import type { SoloSession } from '../../lib/soloSession'
-import BackButton from '../atoms/BackButton.vue'
-import BaseButton from '../atoms/BaseButton.vue'
-import ObiCard from '../molecules/ObiCard.vue'
+import { MAX_POINTS } from '../../lib/session/protocol'
+import type { SoloSession } from '../../lib/session/soloSession'
+import BackButton from '../atoms/common/BackButton.vue'
+import BaseButton from '../atoms/common/BaseButton.vue'
+import ObiCard from '../molecules/common/ObiCard.vue'
 
 const props = defineProps<{ session: SoloSession }>()
 

@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useCountdown } from '../../composables/useCountdown'
-import type { Session } from '../../lib/session'
-import DancingGirl from '../atoms/DancingGirl.vue'
-import EqualizerBars from '../atoms/EqualizerBars.vue'
-import LevelMeter from '../atoms/LevelMeter.vue'
-import AnswerForm from '../molecules/AnswerForm.vue'
-import HostDeck from '../molecules/HostDeck.vue'
-import ObiCard from '../molecules/ObiCard.vue'
-import SoloDeck from '../molecules/SoloDeck.vue'
-import SoloScore from '../molecules/SoloScore.vue'
-import MediaPlayer from '../organisms/MediaPlayer.vue'
-import TrackList from '../organisms/TrackList.vue'
+import type { Session } from '../../lib/session/session'
+import DancingGirl from '../atoms/game/DancingGirl.vue'
+import EqualizerBars from '../atoms/game/EqualizerBars.vue'
+import LevelMeter from '../atoms/game/LevelMeter.vue'
+import AnswerForm from '../molecules/game/AnswerForm.vue'
+import HostDeck from '../molecules/game/HostDeck.vue'
+import ObiCard from '../molecules/common/ObiCard.vue'
+import SoloDeck from '../molecules/game/SoloDeck.vue'
+import SoloScore from '../molecules/game/SoloScore.vue'
+import MediaPlayer from '../organisms/game/MediaPlayer.vue'
+import TrackList from '../organisms/game/TrackList.vue'
 
 const props = defineProps<{ session: Session }>()
 

@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { Session } from '../../lib/session'
-import AppIcon from '../atoms/AppIcon.vue'
-import BaseButton from '../atoms/BaseButton.vue'
-import ObiCard from '../molecules/ObiCard.vue'
-import PasswordPanel from '../organisms/PasswordPanel.vue'
-import RoomPanel from '../organisms/RoomPanel.vue'
-import SettingsPanel from '../organisms/SettingsPanel.vue'
-import SongListPanel from '../organisms/SongListPanel.vue'
-import TrackList from '../organisms/TrackList.vue'
+import type { Session } from '../../lib/session/session'
+import AppIcon from '../atoms/common/AppIcon.vue'
+import BaseButton from '../atoms/common/BaseButton.vue'
+import ObiCard from '../molecules/common/ObiCard.vue'
+import PasswordPanel from '../organisms/lobby/PasswordPanel.vue'
+import RoomPanel from '../organisms/lobby/RoomPanel.vue'
+import SettingsPanel from '../organisms/lobby/SettingsPanel.vue'
+import SongListPanel from '../organisms/songs/SongListPanel.vue'
+import TrackList from '../organisms/game/TrackList.vue'
 
 const props = defineProps<{ session: Session }>()
 const emit = defineEmits<{ editSongs: [] }>()

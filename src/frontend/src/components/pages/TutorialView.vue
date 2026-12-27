@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { PlayerInfo } from '../../lib/protocol'
-import AppIcon from '../atoms/AppIcon.vue'
-import BackButton from '../atoms/BackButton.vue'
-import BaseButton from '../atoms/BaseButton.vue'
-import DancingGirl from '../atoms/DancingGirl.vue'
-import EqualizerBars from '../atoms/EqualizerBars.vue'
-import ObiCard from '../molecules/ObiCard.vue'
-import PracticeAnswer from '../molecules/PracticeAnswer.vue'
-import TrackList from '../organisms/TrackList.vue'
+import type { PlayerInfo } from '../../lib/session/protocol'
+import AppIcon from '../atoms/common/AppIcon.vue'
+import BackButton from '../atoms/common/BackButton.vue'
+import BaseButton from '../atoms/common/BaseButton.vue'
+import DancingGirl from '../atoms/game/DancingGirl.vue'
+import EqualizerBars from '../atoms/game/EqualizerBars.vue'
+import ObiCard from '../molecules/common/ObiCard.vue'
+import PracticeAnswer from '../molecules/game/PracticeAnswer.vue'
+import TrackList from '../organisms/game/TrackList.vue'
 
 const emit = defineEmits<{ close: [] }>()
 
@@ -48,7 +48,7 @@ function handleNext(): void {
 
       <template v-if="step === 1">
         <p>A short extract of a song plays on everyone's device. The video stays hidden: which anime, game, movie or series is it from?</p>
-        <p>YouTube may show an ad first. The timer waits for the song.</p>
+        <p>YouTube may show an ad first: press its Skip button when it appears. The timer waits for the song.</p>
         <div class="stage">
           <DancingGirl class="girl" is-playing />
           <div class="listen"><EqualizerBars is-playing /></div>

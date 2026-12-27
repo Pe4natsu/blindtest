@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
-import ErrorBanner from './components/molecules/ErrorBanner.vue'
-import PaperCard from './components/molecules/PaperCard.vue'
-import AppHeader from './components/organisms/AppHeader.vue'
+import ErrorBanner from './components/molecules/common/ErrorBanner.vue'
+import PaperCard from './components/molecules/common/PaperCard.vue'
+import AppHeader from './components/organisms/common/AppHeader.vue'
 import HomeView from './components/pages/HomeView.vue'
 import SessionView from './components/pages/SessionView.vue'
 import SongEditorView from './components/pages/SongEditorView.vue'
 import TutorialView from './components/pages/TutorialView.vue'
-import { roomFromPath, showRoomInAddressBar } from './lib/route'
-import { clearSavedSession, loadLastJoin, loadSolo, saveLastJoin, takeSavedHost } from './lib/savedSession'
-import { ClientSession, HostSession, type Session } from './lib/session'
-import { SoloSession } from './lib/soloSession'
-import { loadBundledSongList, restoreSongList, saveSongList, type StoredSongList } from './lib/songStore'
+import { roomFromPath, showRoomInAddressBar } from './lib/session/route'
+import { clearSavedSession, loadLastJoin, loadSolo, saveLastJoin, takeSavedHost } from './lib/session/savedSession'
+import { ClientSession, HostSession, type Session } from './lib/session/session'
+import { SoloSession } from './lib/session/soloSession'
+import { loadBundledSongList, restoreSongList, saveSongList, type StoredSongList } from './lib/songs/songStore'
 
 /** Room code from an invite link such as <site>/K7M2Q, used to pre-fill the join form. */
 const initialCode = ref(roomFromPath(location.pathname, location.search))

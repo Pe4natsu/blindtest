@@ -2,14 +2,14 @@
 import { computed } from 'vue'
 import cover from '../../assets/bg-ai.png'
 import { plural } from '../../lib/plural'
-import { MAX_POINTS } from '../../lib/protocol'
-import { rankPlayers } from '../../lib/ranking'
-import type { Session } from '../../lib/session'
-import BackButton from '../atoms/BackButton.vue'
-import BaseButton from '../atoms/BaseButton.vue'
-import ObiCard from '../molecules/ObiCard.vue'
-import PaperCard from '../molecules/PaperCard.vue'
-import RankingChart from '../organisms/RankingChart.vue'
+import { MAX_POINTS } from '../../lib/session/protocol'
+import { rankPlayers } from '../../lib/game/ranking'
+import type { Session } from '../../lib/session/session'
+import BackButton from '../atoms/common/BackButton.vue'
+import BaseButton from '../atoms/common/BaseButton.vue'
+import ObiCard from '../molecules/common/ObiCard.vue'
+import PaperCard from '../molecules/common/PaperCard.vue'
+import RankingChart from '../organisms/game/RankingChart.vue'
 
 const props = defineProps<{ session: Session }>()
 
