@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { isWebLink } from '../../../lib/songs/songDraft'
-import AppIcon from '../../atoms/AppIcon.vue'
-import SongThumbnail from '../../atoms/SongThumbnail.vue'
+import AppIcon from '../../atoms/common/AppIcon.vue'
+import SongThumbnail from '../../atoms/songs/SongThumbnail.vue'
 import TextAreaField from '../common/TextAreaField.vue'
 import TextField from '../common/TextField.vue'
 

@@ -6,9 +6,9 @@ import { clampStart, youtubeId } from '../../lib/videos/media'
 import type { Playback } from '../../lib/session/protocol'
 import { SongDetector } from '../../lib/videos/songDetector'
 import { YT_PLAYING, describeYouTubeError, loadYouTubeApi, type YTPlayer } from '../../lib/videos/youtube'
-import AdPrompt from '../atoms/AdPrompt.vue'
-import AppIcon from '../atoms/AppIcon.vue'
-import BaseButton from '../atoms/BaseButton.vue'
+import AdPrompt from '../atoms/game/AdPrompt.vue'
+import AppIcon from '../atoms/common/AppIcon.vue'
+import BaseButton from '../atoms/common/BaseButton.vue'
 
 const props = defineProps<{
   playback: Playback | null

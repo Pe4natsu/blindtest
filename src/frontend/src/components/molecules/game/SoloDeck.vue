@@ -2,8 +2,8 @@
 import { computed, nextTick, useTemplateRef, watch } from 'vue'
 import type { PublicState } from '../../../lib/session/protocol'
 import type { SoloSession } from '../../../lib/session/soloSession'
-import AppIcon from '../../atoms/AppIcon.vue'
-import BaseButton from '../../atoms/BaseButton.vue'
+import AppIcon from '../../atoms/common/AppIcon.vue'
+import BaseButton from '../../atoms/common/BaseButton.vue'
 
 const props = defineProps<{ session: SoloSession; state: PublicState }>()
 

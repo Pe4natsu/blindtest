@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref, useTemplateRef } from 'vue'
-import BaseButton from '../../atoms/BaseButton.vue'
+import BaseButton from '../../atoms/common/BaseButton.vue'
 import TextField from '../common/TextField.vue'
 
 defineProps<{ isLoading: boolean }>()

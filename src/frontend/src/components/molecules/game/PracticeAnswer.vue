@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import { isCorrect } from '../../../lib/game/match'
 import { DEFAULT_SETTINGS, MAX_ANSWER_LENGTH } from '../../../lib/session/protocol'
-import BaseButton from '../../atoms/BaseButton.vue'
+import BaseButton from '../../atoms/common/BaseButton.vue'
 import TextField from '../common/TextField.vue'
 
 /** An answer box that follows the real rules, without a game. */

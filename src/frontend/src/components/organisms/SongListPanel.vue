@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import type { LocalSession } from '../../lib/session/localSession'
 import { loadBundledSongList, saveSongList } from '../../lib/songs/songStore'
 import { countTitles, loadSongListFromFile, type Song } from '../../lib/songs/songs'
-import BaseButton from '../atoms/BaseButton.vue'
+import BaseButton from '../atoms/common/BaseButton.vue'
 import JsonFileButton from '../molecules/songs/JsonFileButton.vue'
 
 const props = defineProps<{ host: LocalSession }>()

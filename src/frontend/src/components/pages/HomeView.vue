@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { nextTick, ref, useTemplateRef, watch } from 'vue'
-import BackButton from '../atoms/BackButton.vue'
+import BackButton from '../atoms/common/BackButton.vue'
 import HostForm from '../molecules/home/HostForm.vue'
 import JoinForm from '../molecules/home/JoinForm.vue'
 import MenuButton from '../molecules/home/MenuButton.vue'

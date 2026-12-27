@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import dance from '../../assets/ai-hoshino-dance.webp'
-import still from '../../assets/ai-hoshino-still.webp'
+import dance from '../../../assets/ai-hoshino-dance.webp'
+import still from '../../../assets/ai-hoshino-still.webp'
 
 defineProps<{ isPlaying: boolean }>()
 </script>

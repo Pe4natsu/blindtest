@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import BackButton from '../atoms/BackButton.vue'
+import BackButton from '../atoms/common/BackButton.vue'
 
 /** Without a `leaveLabel`, there is nothing to leave. */
 defineProps<{ leaveLabel?: string }>()

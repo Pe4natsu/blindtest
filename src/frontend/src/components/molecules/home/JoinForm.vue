@@ -2,7 +2,7 @@
 import { ref, watch } from 'vue'
 import { MAX_NAME_LENGTH, MAX_PASSWORD_LENGTH } from '../../../lib/session/protocol'
 import { normalizeRoomCode } from '../../../lib/session/session'
-import BaseButton from '../../atoms/BaseButton.vue'
+import BaseButton from '../../atoms/common/BaseButton.vue'
 import PaperCard from '../common/PaperCard.vue'
 import TextField from '../common/TextField.vue'
 
