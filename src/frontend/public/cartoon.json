@@ -1,0 +1,645 @@
+{
+  "songs": [
+    {
+      "url": "https://www.youtube.com/watch?v=iT94il81hAE",
+      "answers": [
+        "Albert le 5ème Mousquetaire"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=cMLHQHKN8vY",
+      "answers": [
+        "Atomic Betty"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=zRcRtpgox0U",
+      "answers": [
+        "Babar"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=q3zfs8N1Q8c",
+      "answers": [
+        "Bibifoc"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=BfkJ9T8r1YA",
+      "answers": [
+        "Billy the Cat"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=R_5g8d5gBfs",
+      "answers": [
+        "Blaise le Blasé"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=yTdl9LSExos",
+      "answers": [
+        "Blake et Mortimer"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=PreIlkFX4Ns",
+      "answers": [
+        "Bob Morane"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=VnMRPXtvpjM",
+      "answers": [
+        "Boule et Bill"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=tGEnIrv03Y4",
+      "answers": [
+        "Bouli"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=5Tt4wbVHDWE",
+      "answers": [
+        "Chasseurs de Dragons"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=BGrm5WpCJgo",
+      "answers": [
+        "Chris Colorado"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=pAb5diEraqk",
+      "answers": [
+        "Clémentine"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=DYL_R340B4w",
+      "answers": [
+        "Code Lyoko"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=6wwJEUuYdQc",
+      "answers": [
+        "Corneil et Bernie"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=-iNBFrjwXzo",
+      "answers": [
+        "Cubitus"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=5TZNL7SWUkA",
+      "answers": [
+        "Cédric"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=_phhpvVVPfA",
+      "answers": [
+        "Didou"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=2GQyk0SYC64",
+      "answers": [
+        "Diplodos"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=AlPK6BnksB4",
+      "answers": [
+        "Docteur Globule"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=QAcYIm902lc",
+      "answers": [
+        "Dragon Flyz",
+        "Les Guerriers Volants"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=rJ1avDsc8kk",
+      "answers": [
+        "Fantômette"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=PF-TLI173Oo",
+      "answers": [
+        "Foot 2 Rue",
+        "Foot de Rue"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=BDWZf98sNMY",
+      "answers": [
+        "Funky Cops"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=RPzlQmVPvjA",
+      "answers": [
+        "Gadget Boy"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=pXlkptM25t0",
+      "answers": [
+        "Gadget et les Gadgetinis"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=abzhBJDqYug",
+      "answers": [
+        "Galactik Football"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=c6wuuaPFm9Q",
+      "answers": [
+        "Garfield & Cie",
+        "Garfield"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=2ewFnTNPlxY",
+      "answers": [
+        "Gaston Lagaffe",
+        "Gaston"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=gQesvHMTES4",
+      "answers": [
+        "Grabouillon"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=lzRyKwN5J6c",
+      "answers": [
+        "Hôpital Hilltop"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=f-7gRm3zPbc",
+      "answers": [
+        "Il était une fois... l'Espace"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=igSecV-wUj4",
+      "answers": [
+        "Il était une fois... l'Homme"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=kNnpHAszq64",
+      "answers": [
+        "Il était une fois... la Vie"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=aSy2vSDM8r4",
+      "answers": [
+        "Il était une fois... les Amériques"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=Di3ozacDFtI",
+      "answers": [
+        "Il était une fois... les Découvreurs"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=WyDZUe_12ZM",
+      "answers": [
+        "Il était une fois... les Explorateurs"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=zeW4udg55L0",
+      "answers": [
+        "Il était une fois... notre Terre"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=kbnddshwAzU",
+      "answers": [
+        "Inspecteur Gadget"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=7yCt8f9-8jU",
+      "answers": [
+        "Iznogoud"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=y0SiamLsdFA",
+      "answers": [
+        "Jayce et les Conquérants de la Lumière",
+        "Jayce"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=c-7BkdEXgyY",
+      "answers": [
+        "Kangoo"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=-0mlGNRxtj4",
+      "answers": [
+        "Kid Paddle"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=8CqG-WfrPSE",
+      "answers": [
+        "La Bande à Ovide"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=GckavPKbSN4",
+      "answers": [
+        "La Famille Pirate"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=xgB_uFRxR_E",
+      "answers": [
+        "Le Petit Nicolas"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=vF80OFwxVE8",
+      "answers": [
+        "Le Petit Prince"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=mKnUgOHjqWs",
+      "answers": [
+        "Les Animaux du Bois de Quat'sous"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=EenTNBoHU9M",
+      "answers": [
+        "Les Aventures de Tintin",
+        "Tintin"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=rC0aFxi3YCY",
+      "answers": [
+        "Les Contes de la rue Broca"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=KxljcqbWZII",
+      "answers": [
+        "Les Contes du Chat Perché"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=hmW3uCRA-Jk",
+      "answers": [
+        "Les Dalton"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=CKEenLbdi4o",
+      "answers": [
+        "Les Entrechats"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=25cuSbp9Yzo",
+      "answers": [
+        "Les Exploits d'Arsène Lupin",
+        "Arsène Lupin"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=d6maWYoWU1w",
+      "answers": [
+        "Les Malheurs de Sophie"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=fbloM11DCtc",
+      "answers": [
+        "Les Minijusticiers"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=JH1InBdjC_8",
+      "answers": [
+        "Les Minipouss"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=4HaGXYQTD7k",
+      "answers": [
+        "Les Mondes Engloutis"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=0x7X4BqvBC4",
+      "answers": [
+        "Les Mystérieuses Cités d'Or",
+        "Cités d'Or"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=pxH9ejIYAlg",
+      "answers": [
+        "Les Nouvelles Aventures de Lucky Luke",
+        "Lucky Luke"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=zvsIOKCBucA",
+      "answers": [
+        "Les Schtroumpfs",
+        "Schtroumpfs"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=BGvD-f-EfRY",
+      "answers": [
+        "Les Zinzins de l'Espace",
+        "Zinzins de l'Espace"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=rgUlJvTe6X0",
+      "answers": [
+        "Lou!"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=B41tLVt2Lco",
+      "answers": [
+        "Lucky Luke"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=6UBPcqjph28",
+      "answers": [
+        "M.A.S.K.",
+        "Mask"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=kH6sdLj-Y8w",
+      "answers": [
+        "Malo Korrigan"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=uaVlKgaZ_8Q",
+      "answers": [
+        "Martin Matin"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=LTEHU3w-Jcc",
+      "answers": [
+        "Martin Mystère"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=KzpoM3lYx-I",
+      "answers": [
+        "Michel Strogoff"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=eZO1YfVfAQs",
+      "answers": [
+        "Minuscule"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=BwN2nUo9UaE",
+      "answers": [
+        "Moi Renart"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=V-rc6knV_9M",
+      "answers": [
+        "Molierissimo"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=k9jS3irVdKA",
+      "answers": [
+        "Mon ami Marsupilami",
+        "Marsupilami"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=0Hcaeq5bRqY",
+      "answers": [
+        "Mona le Vampire"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=nkP3IG2M7SQ",
+      "answers": [
+        "Monster Buster Club"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=tKH9d9y6Zbs",
+      "answers": [
+        "Mot"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=ybI6UecpU8w",
+      "answers": [
+        "Oggy et les Cafards",
+        "Oggy"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=wiFJlPqo7kA",
+      "answers": [
+        "Papyrus"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=ZXK4KKVCkrg",
+      "answers": [
+        "Petit Ours Brun"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=4P56tqkoP5E",
+      "answers": [
+        "Petit Potam"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=jOwE3vxT_dw",
+      "answers": [
+        "Pif et Hercule"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=sKo7GM6oK4Y",
+      "answers": [
+        "Princesse Shéhérazade"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=2oyEDO1UG0Y",
+      "answers": [
+        "Rahan"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=1s1gnTbO5dA",
+      "answers": [
+        "Ratz"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=9PclBTzuszk",
+      "answers": [
+        "Robinson Sucroë"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=QwlzE35vQ4M",
+      "answers": [
+        "Robotboy"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=q_vAWijsUaQ",
+      "answers": [
+        "SamSam"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=QJmYXKIHN4A",
+      "answers": [
+        "Shuriken School"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=bTsz7505IVY",
+      "answers": [
+        "Sky Dancers",
+        "Danseuses Étoiles"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=l5sq-0Yz19E",
+      "answers": [
+        "Skyland"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=QM0i0SsRo0E",
+      "answers": [
+        "Spirou"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=tVMhVq5vD8A",
+      "answers": [
+        "Spirou et Fantasio"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=YJFWg1jL1xU",
+      "answers": [
+        "Tara Duncan"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=j01KqTTeySs",
+      "answers": [
+        "Team Galaxy"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=uy_qlAbdXtc",
+      "answers": [
+        "Titeuf"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=g0fBT95OQ6E",
+      "answers": [
+        "Tom-Tom et Nana"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=-tlDSnc5dmo",
+      "answers": [
+        "Totally Spies"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=THzaTSneQAg",
+      "answers": [
+        "Tupu"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=-l232iNPqVw",
+      "answers": [
+        "Ulysse 31"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=-W1cuRv6GRw",
+      "answers": [
+        "Valérian et Laureline"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=CezZlMitCq8",
+      "answers": [
+        "W.I.T.C.H.",
+        "Witch"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=N025CbAIAt8",
+      "answers": [
+        "Wakfu"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=5Vlekwmdd40",
+      "answers": [
+        "Yakari"
+      ]
+    },
+    {
+      "url": "https://www.youtube.com/watch?v=VmsF4k6MbXI",
+      "answers": [
+        "Zig et Sharko",
+        "Zig & Sharko"
+      ]
+    }
+  ]
+}
